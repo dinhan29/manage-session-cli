@@ -2,6 +2,7 @@
 import { Command } from "commander";
 import { resolve } from "node:path";
 import { offerCleanExpired, runRestore, runTrash } from "./backup.js";
+import { isTTY, pickAndDelete, pickProject, runInteractive } from "./interactive.js";
 import { runDelete, type DeleteOpts } from "./delete.js";
 import { getAdapter } from "./agents/index.js";
 import { ago, size } from "./format.js";
@@ -12,7 +13,11 @@ program
   .name("msc")
   .description("Xem và xoá session của AI coding agent (hiện: Claude Code)")
   .version("0.0.1")
-  .option("--agent <name>", "agent cần quản lý", "claude");
+  .option("--agent <name>", "agent cần quản lý", "claude")
+  .action(async () => {
+    if (!isTTY()) return program.help(); // không có terminal: chỉ in trợ giúp
+    if (!(await runInteractive(agent()))) process.exitCode = 1;
+  });
 
 // Trước mỗi lệnh (không chạy với --help): hỏi dọn backup quá hạn.
 program.hook("preAction", offerCleanExpired);
@@ -23,7 +28,13 @@ program
   .command("projects")
   .description("Liệt kê project có session")
   .action(async () => {
-    const projects = await agent().listProjects();
+    const a = agent();
+    if (isTTY()) {
+      const project = await pickProject(a);
+      if (project && !(await pickAndDelete(a, project))) process.exitCode = 1;
+      return;
+    }
+    const projects = await a.listProjects();
     if (projects.length === 0) return console.log("Không có project nào.");
     for (const p of projects) {
       console.log(`${(p.path || `(${p.id})`).padEnd(50)} ${String(p.sessionCount).padStart(3)} session  ${size(p.size).padStart(8)}  ${ago(p.modified)}`);
@@ -41,6 +52,10 @@ program
     if (!project) {
       console.error(`Không tìm thấy project: ${arg ?? target}. Chạy "msc projects" để xem danh sách.`);
       process.exitCode = 1;
+      return;
+    }
+    if (isTTY()) {
+      if (!(await pickAndDelete(a, project))) process.exitCode = 1;
       return;
     }
     console.log(project.path || project.id);

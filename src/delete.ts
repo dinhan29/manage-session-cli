@@ -60,7 +60,10 @@ export async function runDelete(agent: AgentAdapter, ids: string[], opts: Delete
           { value: "cancel", label: "Huỷ" },
         ],
       });
-      if (isCancel(choice) || choice === "cancel") return cancel("Đã huỷ.") ?? ok;
+      if (isCancel(choice) || choice === "cancel") {
+        cancel("Đã huỷ.");
+        return ok;
+      }
       permanent = choice === "permanent";
     }
     if (permanent) {
@@ -68,7 +71,10 @@ export async function runDelete(agent: AgentAdapter, ids: string[], opts: Delete
         message: `Xoá VĨNH VIỄN ${plans.length} session (${size(bytes)})? Không thể hoàn tác.`,
         initialValue: false,
       });
-      if (isCancel(sure) || !sure) return cancel("Đã huỷ.") ?? ok;
+      if (isCancel(sure) || !sure) {
+        cancel("Đã huỷ.");
+        return ok;
+      }
     }
   }
 

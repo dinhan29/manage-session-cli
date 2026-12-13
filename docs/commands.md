@@ -13,15 +13,17 @@ Gốc dữ liệu Claude (`<root>`): `$CLAUDE_CONFIG_DIR` nếu có, không thì
 
 Chọn một project → sang lệnh 2.
 
+Khi chạy trong terminal, `msc`, `msc projects` và `msc sessions` đều là màn hình chọn tương tác. Khi không có terminal (pipe, script) thì chỉ in danh sách ra màn hình.
+
 ## 2. `msc sessions [project]`: danh sách session
 
-Giống `claude --resume`, thêm ô chọn `[ ]` ở đầu mỗi dòng. `[project]` bỏ trống = thư mục đang đứng.
+Giống `claude --resume` (bản in thuần khi không có terminal), thêm ô chọn `[ ]` ở đầu mỗi dòng. `[project]` bỏ trống = thư mục đang đứng.
 
 ```
  Sessions - /Users/dinhan/Projects/learn-vocabulary
  > [x] Context7 MCP plugin              2 hours ago   main    1.2 MB
    [ ] Thêm tính năng học từ vựng       3 days ago    main    340 KB
- gõ chữ để tìm - space chọn - enter xoá - esc thoát
+ gõ chữ để tìm - tab chọn - enter xoá - esc thoát
 ```
 
 | Hiển thị | Lấy từ |
@@ -37,9 +39,9 @@ Giống `claude --resume`, thêm ô chọn `[ ]` ở đầu mỗi dòng. `[proje
 | Phím | Việc |
 |---|---|
 | `↑` `↓` / `k` `j` | Di chuyển |
-| `Space` hoặc `Tab` | Chọn / bỏ chọn |
+| `Tab` | Chọn / bỏ chọn (Space là ký tự tìm kiếm, không phải phím chọn) |
 | Gõ chữ | Lọc theo tiêu đề (không cần bấm `/`) |
-| `Enter` | Sang bước xoá (lệnh 3) |
+| `Enter` | Sang bước xoá (lệnh 3). Chưa chọn gì thì báo "Chưa chọn session nào" |
 | `Esc` | Thoát |
 
 ## 3. `msc delete <id...>`: xoá
