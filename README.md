@@ -24,6 +24,8 @@ msc restore <id>        # khôi phục
 
 Gõ `msc` không tham số = đi hết các bước trên bằng giao diện chọn.
 
+`msc --help` xem danh sách lệnh, `msc --version` xem phiên bản.
+
 ## Tài liệu
 
 | File | Nội dung |

@@ -77,6 +77,16 @@ Chi tiết hai cách và điểm khác nhau: [delete-and-backup.md](delete-and-b
 
 Mỗi lần chạy lệnh, nếu có backup quá 30 ngày thì hỏi `[y/N]` có xoá không (xem `delete-and-backup.md`).
 
+## `msc --help` và `msc --version`
+
+| Lệnh | Việc |
+|---|---|
+| `msc --help` (`-h`) | Liệt kê các lệnh và cờ chung |
+| `msc <lệnh> --help` | Cờ của riêng lệnh đó, ví dụ `msc delete --help` |
+| `msc --version` (`-V`) | In phiên bản của CLI này |
+
+Hai lệnh này do `commander` tự sinh, không cần viết thêm code xử lý.
+
 ## Cờ dùng chung
 
 `--agent <tên>` chọn agent, mặc định `claude`.
