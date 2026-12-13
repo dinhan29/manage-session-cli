@@ -71,7 +71,9 @@ Chi tiết hai cách và điểm khác nhau: [delete-and-backup.md](delete-and-b
 |---|---|
 | `msc trash` | Liệt kê session trong backup, kèm ngày xoá và ngày hết hạn |
 | `msc trash --empty` | Xoá vĩnh viễn toàn bộ backup ngay |
-| `msc restore <id>` | Đưa session về chỗ cũ; `claude --resume` thấy lại |
+| `msc restore <id>` | Đưa session về chỗ cũ; `claude --resume` thấy lại. Từ chối nếu chỗ cũ đã có file trùng |
+
+Mỗi lần chạy lệnh, nếu có backup quá 30 ngày thì hỏi `[y/N]` có xoá không (xem `delete-and-backup.md`).
 
 ## Cờ dùng chung
 
@@ -79,4 +81,4 @@ Chi tiết hai cách và điểm khác nhau: [delete-and-backup.md](delete-and-b
 
 ## Để sau
 
-`Ctrl+A` (xem mọi project), `--clean-history`, `--resume`, `--json`, hiện session ẩn của `claude -p`.
+`Ctrl+A` (xem mọi project), `--keep-days` (đổi hạn backup), `--clean-history`, `--resume`, `--json`, hiện session ẩn của `claude -p`.

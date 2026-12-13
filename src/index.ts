@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { resolve } from "node:path";
+import { offerCleanExpired, runRestore, runTrash } from "./backup.js";
 import { runDelete, type DeleteOpts } from "./delete.js";
 import { getAdapter } from "./agents/index.js";
 import { ago, size } from "./format.js";
@@ -13,9 +14,8 @@ program
   .version("0.0.1")
   .option("--agent <name>", "agent cần quản lý", "claude");
 
-const todo = (name: string) => () => {
-  console.log(`msc ${name}: chưa làm (xem docs/architecture.md)`);
-};
+// Trước mỗi lệnh (không chạy với --help): hỏi dọn backup quá hạn.
+program.hook("preAction", offerCleanExpired);
 
 const agent = () => getAdapter(program.opts().agent);
 
@@ -61,7 +61,21 @@ program
     if (!(await runDelete(agent(), ids, opts))) process.exitCode = 1;
   });
 
-program.command("trash").description("Xem backup").option("--empty", "xoá sạch backup").action(todo("trash"));
-program.command("restore").argument("<id>").description("Khôi phục session từ backup").action(todo("restore"));
+program
+  .command("trash")
+  .description("Xem backup (các session đã xoá)")
+  .option("--empty", "xoá vĩnh viễn toàn bộ backup")
+  .option("--yes", "bỏ qua bước xác nhận")
+  .action(async (opts) => {
+    if (!(await runTrash(opts))) process.exitCode = 1;
+  });
+
+program
+  .command("restore")
+  .argument("<id>", "session id")
+  .description("Khôi phục session từ backup")
+  .action(async (id: string) => {
+    if (!(await runRestore(agent(), id))) process.exitCode = 1;
+  });
 
 await program.parseAsync();

@@ -170,5 +170,5 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     return out.sort((a, b) => b.modified.getTime() - a.modified.getTime());
   }
 
-  return { name: "claude", listProjects, listSessions, planDelete };
+  return { name: "claude", root, listProjects, listSessions, planDelete };
 }

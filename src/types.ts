@@ -30,6 +30,7 @@ export interface DeletePlan {
 
 export interface AgentAdapter {
   name: string;
+  root: string; // thư mục gốc dữ liệu của agent
   listProjects(): Promise<Project[]>;
   listSessions(projectId: string): Promise<Session[]>;
   planDelete(sessionId: string): Promise<DeletePlan>; // throw nếu id sai / không tìm thấy

@@ -57,3 +57,50 @@ describe("backup / xoá vĩnh viễn", () => {
     await expect(deletePermanently(plan)).rejects.toThrow(/ngoài/);
   });
 });
+
+import { isExpired, listTrash, removeEntries, restoreEntry } from "../src/trash.js";
+import { mkdirSync as mk, writeFileSync as wf } from "node:fs";
+
+describe("trash / restore", () => {
+  it("restore đưa về đúng chỗ cũ và dọn thư mục backup", async () => {
+    const { root, trash, dir, adapter } = setup();
+    await moveToTrash(await adapter.planDelete(A), "claude", trash);
+    const [e] = await listTrash(trash);
+    expect(e).toMatchObject({ id: A, agent: "claude" });
+    await restoreEntry(e, root);
+    expect(existsSync(join(dir, `${A}.jsonl`))).toBe(true);
+    expect(existsSync(join(dir, A, "subagents", "x.jsonl"))).toBe(true);
+    expect(existsSync(e.dir)).toBe(false);
+  });
+
+  it("restore từ chối khi có file trùng, không di chuyển gì", async () => {
+    const { root, trash, dir, adapter } = setup();
+    await moveToTrash(await adapter.planDelete(A), "claude", trash);
+    wf(join(dir, `${A}.jsonl`), "mới");
+    const [e] = await listTrash(trash);
+    await expect(restoreEntry(e, root)).rejects.toThrow(/Đã có sẵn/);
+    expect(readFileSync(join(dir, `${A}.jsonl`), "utf8")).toBe("mới");
+    expect(existsSync(e.dir)).toBe(true);
+  });
+
+  it("restore từ chối backup của root khác", async () => {
+    const { trash, adapter } = setup();
+    await moveToTrash(await adapter.planDelete(A), "claude", trash);
+    const [e] = await listTrash(trash);
+    await expect(restoreEntry(e, "/somewhere/else")).rejects.toThrow(/gốc khác/);
+  });
+
+  it("hết hạn: chỉ mục quá 30 ngày; thư mục không có manifest bị bỏ qua", async () => {
+    const { trash, adapter } = setup();
+    await moveToTrash(await adapter.planDelete(A), "claude", trash);
+    mk(join(trash, "thu-muc-la")); wf(join(trash, "thu-muc-la", "x"), "x");
+    const entries = await listTrash(trash);
+    expect(entries).toHaveLength(1);
+    const now = new Date();
+    expect(isExpired(entries[0], now)).toBe(false);
+    expect(isExpired(entries[0], new Date(now.getTime() + 31 * 86400000))).toBe(true);
+    await removeEntries(entries, trash);
+    expect(existsSync(join(trash, "thu-muc-la", "x"))).toBe(true); // không đụng
+    expect(await listTrash(trash)).toHaveLength(0);
+  });
+});

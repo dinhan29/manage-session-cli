@@ -1,7 +1,7 @@
-import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, relative } from "node:path";
-import { assertInside } from "./fsutil.js";
+import { dirname, join, relative, resolve } from "node:path";
+import { assertInside, pathSize } from "./fsutil.js";
 import type { DeletePlan } from "./types.js";
 
 export const KEEP_DAYS = 30;
@@ -55,4 +55,69 @@ export async function deletePermanently(plan: DeletePlan): Promise<void> {
     assertInside(plan.root, it.path);
     await rm(it.path, { recursive: true, force: true });
   }
+}
+
+export interface TrashEntry {
+  dir: string;
+  agent: string;
+  id: string;
+  title: string;
+  projectPath: string;
+  root: string;
+  deletedAt: Date;
+  expiresAt: Date;
+  items: string[];
+  size: number;
+}
+
+// Thư mục không có manifest hợp lệ bị bỏ qua (không liệt kê, không xoá).
+export async function listTrash(trash = trashRoot()): Promise<TrashEntry[]> {
+  let names: string[];
+  try {
+    names = await readdir(trash);
+  } catch {
+    return [];
+  }
+  const out: TrashEntry[] = [];
+  for (const name of names) {
+    const dir = join(trash, name);
+    try {
+      const m = JSON.parse(await readFile(join(dir, "manifest.json"), "utf8"));
+      const deletedAt = new Date(m.deletedAt);
+      const expiresAt = new Date(m.expiresAt);
+      if (![m.agent, m.id, m.root].every((v) => typeof v === "string") || !Array.isArray(m.items) || isNaN(+deletedAt) || isNaN(+expiresAt)) continue;
+      out.push({
+        dir, agent: m.agent, id: m.id, title: String(m.title ?? ""), projectPath: String(m.projectPath ?? ""),
+        root: m.root, deletedAt, expiresAt, items: m.items.map(String), size: (await pathSize(dir)) ?? 0,
+      });
+    } catch {
+      continue;
+    }
+  }
+  return out.sort((a, b) => b.deletedAt.getTime() - a.deletedAt.getTime());
+}
+
+export const isExpired = (e: TrashEntry, now = new Date()) => e.expiresAt.getTime() <= now.getTime();
+
+export async function removeEntries(entries: TrashEntry[], trash = trashRoot()): Promise<void> {
+  for (const e of entries) {
+    assertInside(trash, e.dir);
+    await rm(e.dir, { recursive: true, force: true });
+  }
+}
+
+// Đưa session về chỗ cũ. Kiểm tra hết trước, có file trùng thì từ chối và không di chuyển gì.
+export async function restoreEntry(e: TrashEntry, expectedRoot: string): Promise<void> {
+  if (resolve(e.root) !== resolve(expectedRoot)) throw new Error(`Backup thuộc thư mục gốc khác (${e.root}), từ chối.`);
+  const files = join(e.dir, "files");
+  const moves = e.items.map((rel) => {
+    const src = join(files, rel);
+    const dest = join(expectedRoot, rel);
+    assertInside(files, src);
+    assertInside(expectedRoot, dest);
+    return { src, dest };
+  });
+  for (const m of moves) if (await pathSize(m.dest) !== null) throw new Error(`Đã có sẵn, không ghi đè: ${m.dest}`);
+  for (const m of moves) if (await pathSize(m.src) !== null) await move(m.src, m.dest);
+  await rm(e.dir, { recursive: true, force: true });
 }

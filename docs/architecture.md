@@ -56,6 +56,6 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 - [x] 3. Adapter Claude + `msc projects`, `msc sessions` (chỉ in)
 - [x] 4. `msc delete --dry-run`
 - [x] 5. Backup (`trash.ts`), xoá vĩnh viễn, hỏi chọn cách xoá
-- [ ] 6. `msc trash`, `msc restore`, tự xoá khi hết hạn
+- [x] 6. `msc trash`, `msc restore`, hỏi dọn backup quá hạn
 - [ ] 7. Chế độ tương tác `msc` (project → session → xoá)
 - [ ] 8. Test trên thư mục giả; `npm link` dùng thử

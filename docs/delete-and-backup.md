@@ -26,7 +26,17 @@ Thư mục backup là của `msc` (Claude không biết tới): `~/.msc-trash/`.
 
 **Khôi phục:** `msc restore <id>` di chuyển ngược về đúng chỗ cũ. Nếu chỗ cũ đã có file trùng tên thì từ chối, không ghi đè.
 
-**Tự xoá khi hết hạn:** mỗi lần chạy `msc`, các mục cũ hơn **30 ngày** (mặc định, đổi bằng `--keep-days`) bị xoá vĩnh viễn. Không có tiến trình chạy nền.
+**Backup hết hạn (30 ngày, cố định):** `msc` **không tự xoá**. Mỗi lần chạy bất kỳ lệnh nào, nếu có backup đã quá 30 ngày thì hiện thông báo và hỏi:
+
+```
+Có 2 session trong backup đã quá 30 ngày (3.1 MB). Xoá vĩnh viễn? (y/N)
+```
+
+- `N` hoặc Enter: không xoá gì, chạy lệnh bình thường (lần sau sẽ hỏi lại).
+- `y`: xoá các backup quá hạn rồi chạy lệnh bình thường.
+- Không có terminal (script, pipe) thì không hỏi.
+- Thư mục trong `~/.msc-trash/` không có `manifest.json` hợp lệ bị bỏ qua, không bao giờ bị xoá.
+- Hạn giữ lấy từ `expiresAt` trong manifest (chốt lúc xoá). Backup quá hạn mà chưa dọn vẫn khôi phục được.
 
 ## Lưu ý
 
