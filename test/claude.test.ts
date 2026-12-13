@@ -53,3 +53,28 @@ describe("claude adapter", () => {
     expect(ss[0].gitBranch).toBe("main");
   });
 });
+
+describe("planDelete", () => {
+  const root = fakeRoot();
+  const a = createClaudeAdapter(root);
+  const rel = (plan: { root: string; items: { path: string }[] }) => plan.items.map((i) => i.path.slice(plan.root.length + 1)).sort();
+
+  it("chỉ liệt kê mục tồn tại, gồm file phụ cùng id", async () => {
+    mkdirSync(join(root, "session-env", A), { recursive: true });
+    mkdirSync(join(root, "projects", "-tmp-demo", A, "subagents"), { recursive: true });
+    mkdirSync(join(root, "file-history", B), { recursive: true }); // của session khác: không được lẫn vào
+    const plan = await a.planDelete(A);
+    expect(rel(plan)).toEqual([
+      `projects/-tmp-demo/${A}`,
+      `projects/-tmp-demo/${A}.jsonl`,
+      `projects/-tmp-demo/${A}.jsonl.superseded-1`,
+      `session-env/${A}`,
+    ]);
+    expect(plan.session.title).toBe("Tiêu đề AI");
+  });
+
+  it("từ chối id sai hoặc đường dẫn thoát khỏi root", async () => {
+    await expect(a.planDelete("../../etc/passwd")).rejects.toThrow(/không hợp lệ/);
+    await expect(a.planDelete("99999999-9999-9999-9999-999999999999")).rejects.toThrow(/Không tìm thấy/);
+  });
+});

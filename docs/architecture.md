@@ -22,7 +22,7 @@ interface AgentAdapter {
   name: string;
   listProjects(): Promise<Project[]>;                   // msc projects
   listSessions(projectId: string): Promise<Session[]>;  // msc sessions
-  sessionFiles(s: Session): Promise<string[]>;          // các file/thư mục của session (cho dry-run, backup, xoá)
+  planDelete(sessionId: string): Promise<DeletePlan>;   // session + các file/thư mục tồn tại của nó (cho dry-run, backup, xoá)
 }
 ```
 
@@ -54,7 +54,7 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 - [x] 1. Khởi tạo project (`package.json` có `bin`, `tsconfig`, khung lệnh trong `src/index.ts`)
 - [x] 2. Kiểm tra `.jsonl` thật (kết quả ở `claude-storage.md`)
 - [x] 3. Adapter Claude + `msc projects`, `msc sessions` (chỉ in)
-- [ ] 4. `msc delete --dry-run`
+- [x] 4. `msc delete --dry-run`
 - [ ] 5. Backup (`trash.ts`), xoá vĩnh viễn, hỏi chọn cách xoá
 - [ ] 6. `msc trash`, `msc restore`, tự xoá khi hết hạn
 - [ ] 7. Chế độ tương tác `msc` (project → session → xoá)

@@ -16,8 +16,21 @@ export interface Session {
   running: boolean;
 }
 
+export interface PlanItem {
+  path: string; // đường dẫn tuyệt đối, đã kiểm tra nằm dưới root
+  size: number;
+}
+
+export interface DeletePlan {
+  root: string;
+  session: Session;
+  projectPath: string;
+  items: PlanItem[]; // chỉ gồm mục tồn tại
+}
+
 export interface AgentAdapter {
   name: string;
   listProjects(): Promise<Project[]>;
   listSessions(projectId: string): Promise<Session[]>;
+  planDelete(sessionId: string): Promise<DeletePlan>; // throw nếu id sai / không tìm thấy
 }
