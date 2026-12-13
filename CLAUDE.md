@@ -10,7 +10,7 @@ Khi đổi hành vi, cập nhật tài liệu tương ứng trong `docs/` cùng 
 
 ## Quy ước
 
-- TypeScript + Node 18. Thư viện: `commander`, `@clack/prompts`. Tra Context7 trước khi dùng API.
+- TypeScript + Node >= 22.12. Thư viện: `commander`, `@clack/prompts`. Tra Context7 trước khi dùng API.
 - Logic theo agent nằm trong `src/agents/<agent>.ts` qua `AgentAdapter`. `index.ts` và `ui.ts` không biết chi tiết agent.
 - Tìm file theo session id, thiếu thì bỏ qua; parser `.jsonl` chịu lỗi (dòng hỏng thì bỏ qua).
 - Đường dẫn project thật lấy từ `cwd` trong `.jsonl`, không suy từ tên thư mục.
@@ -24,4 +24,9 @@ Khi đổi hành vi, cập nhật tài liệu tương ứng trong `docs/` cùng 
 
 ## Lệnh
 
-(Điền khi có code: build, test, chạy.)
+```
+npm run dev -- <lệnh>   # chạy trực tiếp, ví dụ: npm run dev -- projects
+npm run typecheck    # kiểm tra kiểu
+npm test             # vitest
+npm run build        # biên dịch ra dist/
+```

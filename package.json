@@ -1,0 +1,31 @@
+{
+  "name": "manage-session-cli",
+  "version": "0.0.1",
+  "description": "CLI xem và xoá session của AI coding agent (hiện: Claude Code)",
+  "type": "module",
+  "bin": {
+    "msc": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0",
+    "commander": "15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -8,6 +8,10 @@ CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code*
 
 `claude --resume` chỉ liệt kê session, không có phím xoá. Claude có `claude purge` nhưng nó xoá **cả project**, không xoá **từng session**.
 
+## Yêu cầu
+
+Node.js **22.12 trở lên** (kiểm tra bằng `node -v`).
+
 ## Cách dùng
 
 ```

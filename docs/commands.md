@@ -21,7 +21,7 @@ Giống `claude --resume`, thêm ô chọn `[ ]` ở đầu mỗi dòng. `[proje
  Sessions - /Users/dinhan/Projects/learn-vocabulary
  > [x] Context7 MCP plugin              2 hours ago   main    1.2 MB
    [ ] Thêm tính năng học từ vựng       3 days ago    main    340 KB
- space chọn - a chọn tất cả - / tìm - enter xoá - esc thoát
+ gõ chữ để tìm - space chọn - enter xoá - esc thoát
 ```
 
 | Hiển thị | Lấy từ |
@@ -37,9 +37,8 @@ Giống `claude --resume`, thêm ô chọn `[ ]` ở đầu mỗi dòng. `[proje
 | Phím | Việc |
 |---|---|
 | `↑` `↓` / `k` `j` | Di chuyển |
-| `Space` | Chọn / bỏ chọn |
-| `a` | Chọn tất cả |
-| `/` | Tìm |
+| `Space` hoặc `Tab` | Chọn / bỏ chọn |
+| Gõ chữ | Lọc theo tiêu đề (không cần bấm `/`) |
 | `Enter` | Sang bước xoá (lệnh 3) |
 | `Esc` | Thoát |
 

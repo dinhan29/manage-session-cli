@@ -36,13 +36,22 @@ Adapter chỉ **liệt kê** file thuộc session. Việc di chuyển vào backu
 4. Không xoá session đang chạy.
 5. Không test trên `~/.claude` thật; dùng thư mục tạm qua `CLAUDE_CONFIG_DIR`.
 
-## Công nghệ
+## Công nghệ (đã cài, ghim phiên bản)
 
-TypeScript, Node 18, `commander`, và một thư viện chọn nhiều có tìm kiếm (`@clack/prompts` hoặc `@inquirer/prompts`; chốt khi tra docs).
+| Việc | Thư viện |
+|---|---|
+| Runtime | Node >= 22.12 (ghi trong `engines` của `package.json`; user tự chuyển phiên bản) |
+| Ngôn ngữ | TypeScript |
+| Định nghĩa lệnh | `commander` |
+| Chọn nhiều + tìm kiếm | `@clack/prompts` (`autocompleteMultiselect`) |
+| Chạy khi phát triển | `tsx` |
+| Test | `vitest` |
+
+Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@clack/prompts` là thư viện duy nhất đã tra có chọn nhiều kèm tìm kiếm sẵn.
 
 ## Các bước
 
-- [ ] 1. Khởi tạo project (`package.json` có `bin`, `tsconfig`)
+- [x] 1. Khởi tạo project (`package.json` có `bin`, `tsconfig`, khung lệnh trong `src/index.ts`)
 - [ ] 2. Kiểm tra `.jsonl` thật: `cwd`, tên `/rename`, `aiTitle`; chọn thư viện
 - [ ] 3. Adapter Claude + `msc projects`, `msc sessions` (chỉ in)
 - [ ] 4. `msc delete --dry-run`
