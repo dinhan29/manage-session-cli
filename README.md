@@ -2,7 +2,7 @@
 
 CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code**; thiết kế sẵn để thêm agent khác.
 
-> Trạng thái: **đang thiết kế, chưa có code.**
+> Trạng thái: **bản đầu, đang dùng thử.** Chưa publish lên npm.
 
 ## Vì sao cần
 
@@ -11,6 +11,30 @@ CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code*
 ## Yêu cầu
 
 Node.js **22.12 trở lên** (kiểm tra bằng `node -v`).
+
+## Cài đặt (sau khi clone)
+
+```bash
+git clone <url-repo> && cd manage-session-cli
+npm install
+npm run build      # biên dịch ra dist/
+npm link           # tạo lệnh msc toàn cục (gỡ: npm unlink -g manage-session-cli)
+```
+
+Không muốn cài toàn cục thì chạy trực tiếp từ mã nguồn: `npm run dev -- <lệnh>`, ví dụ `npm run dev -- projects`.
+
+Các lệnh khác: `npm test` (chạy test), `npm run typecheck` (kiểm tra kiểu).
+
+## Thử an toàn trước khi dùng dữ liệu thật
+
+`msc` làm việc trên `~/.claude/` thật. Để thử trên dữ liệu giả, trỏ nó sang thư mục khác (chỉ có tác dụng trong terminal đó):
+
+```bash
+export CLAUDE_CONFIG_DIR=/tmp/msc-demo/claude   # nơi tìm session
+export MSC_TRASH_DIR=/tmp/msc-demo/trash        # nơi để backup
+```
+
+Thư mục này phải tự tạo, với cấu trúc `projects/<tên>/<uuid>.jsonl`. Bỏ biến bằng `unset CLAUDE_CONFIG_DIR MSC_TRASH_DIR`.
 
 ## Cách dùng
 
