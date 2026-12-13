@@ -57,4 +57,5 @@ Gõ `msc` không tham số = đi hết các bước trên bằng giao diện ch�
 | [docs/commands.md](docs/commands.md) | Các lệnh, màn hình, nguồn dữ liệu |
 | [docs/delete-and-backup.md](docs/delete-and-backup.md) | Hai cách xoá và cách backup hoạt động |
 | [docs/claude-storage.md](docs/claude-storage.md) | Claude lưu session ở đâu |
-| [docs/architecture.md](docs/architecture.md) | Cấu trúc code, an toàn, các bước làm |
+| [docs/architecture.md](docs/architecture.md) | Cấu trúc code, an toàn, tình trạng, việc mở rộng |
+| [docs/publish.md](docs/publish.md) | Việc cần làm khi muốn publish lên npm (chưa làm) |

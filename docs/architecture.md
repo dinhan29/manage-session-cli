@@ -87,4 +87,4 @@ Phần dùng chung, không cần sửa: UI, backup/restore, xoá, `trash`. Một
 | Cộng dung lượng thư mục phụ `<id>/` vào danh sách | Hiện chỉ tính file `.jsonl` |
 | Đọc file `.jsonl` theo dòng | Hiện đọc cả file, chậm với file rất lớn |
 | Đọc phiên bản từ `package.json` | Hiện ghi cứng `0.0.1` trong `src/index.ts` |
-| `npm publish` | Khi muốn chia sẻ |
+| Publish lên npm | **Việc cuối cùng.** Xem `publish.md` |
