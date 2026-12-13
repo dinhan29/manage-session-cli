@@ -2,7 +2,7 @@
 import { Command } from "commander";
 import { resolve } from "node:path";
 import { offerCleanExpired, runRestore, runTrash } from "./backup.js";
-import { isTTY, pickAndDelete, pickProject, runInteractive } from "./interactive.js";
+import { isTTY, pickAndDelete, runInteractive } from "./interactive.js";
 import { runDelete, type DeleteOpts } from "./delete.js";
 import { getAdapter } from "./agents/index.js";
 import { ago, size } from "./format.js";
@@ -30,8 +30,7 @@ program
   .action(async () => {
     const a = agent();
     if (isTTY()) {
-      const project = await pickProject(a);
-      if (project && !(await pickAndDelete(a, project))) process.exitCode = 1;
+      if (!(await runInteractive(a))) process.exitCode = 1;
       return;
     }
     const projects = await a.listProjects();
