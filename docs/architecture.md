@@ -52,8 +52,8 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 ## Các bước
 
 - [x] 1. Khởi tạo project (`package.json` có `bin`, `tsconfig`, khung lệnh trong `src/index.ts`)
-- [ ] 2. Kiểm tra `.jsonl` thật: `cwd`, tên `/rename`, `aiTitle`; chọn thư viện
-- [ ] 3. Adapter Claude + `msc projects`, `msc sessions` (chỉ in)
+- [x] 2. Kiểm tra `.jsonl` thật (kết quả ở `claude-storage.md`)
+- [x] 3. Adapter Claude + `msc projects`, `msc sessions` (chỉ in)
 - [ ] 4. `msc delete --dry-run`
 - [ ] 5. Backup (`trash.ts`), xoá vĩnh viễn, hỏi chọn cách xoá
 - [ ] 6. `msc trash`, `msc restore`, tự xoá khi hết hạn

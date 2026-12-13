@@ -33,3 +33,10 @@ Nguồn: docs Claude Code (trang `sessions` và `claude-directory`) và kiểm t
 Mỗi dòng là một JSON có trường `type`. `cwd`, `gitBranch`, `timestamp` nằm ở dòng `user`/`system`/`attachment`, **không** ở các dòng đầu. Tiêu đề AI nằm ở dòng `ai-title` (trường `aiTitle`). Dòng hỏng thì bỏ qua.
 
 Session đang chạy: dùng mtime của `.jsonl` (ghi trong vài phút gần đây = đang chạy). ❓ Có thể có cách chính xác hơn.
+
+## Đã kiểm tra khi code (bước 2)
+
+- **Tiêu đề từ prompt:** các dòng `user` đầu thường là nhiễu (`isMeta: true`, hoặc nội dung bắt đầu bằng `<command-name>`, `<local-command-caveat>`). Phải bỏ chúng. Session chỉ chứa lệnh slash (`/clear`, `/plugin`...) không có prompt thật → "(không có tiêu đề)". Nội dung `message.content` có thể là chuỗi hoặc mảng block.
+- **`ai-title`:** nhiều session không có; nếu có nhiều dòng thì lấy dòng cuối.
+- **Tên `/rename`:** ❓ chưa thấy dòng nào dạng `*title*` ngoài `ai-title` (máy dev chưa từng `/rename`). Cần session thật đã `/rename` để xác định.
+- **Phát hiện `claude -p`/SDK:** mỗi dòng `user` có trường `entrypoint` (thấy giá trị `cli`). ❓ Giá trị của session `-p` chưa biết nên chưa lọc. Hiện chỉ lọc session có prompt đầu là `/loop`.

@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { Command } from "commander";
+import { resolve } from "node:path";
+import { getAdapter } from "./agents/index.js";
+import { ago, size } from "./format.js";
 
 const program = new Command();
 
@@ -13,13 +16,38 @@ const todo = (name: string) => () => {
   console.log(`msc ${name}: chưa làm (xem docs/architecture.md)`);
 };
 
-program.command("projects").description("Liệt kê project có session").action(todo("projects"));
+const agent = () => getAdapter(program.opts().agent);
+
+program
+  .command("projects")
+  .description("Liệt kê project có session")
+  .action(async () => {
+    const projects = await agent().listProjects();
+    if (projects.length === 0) return console.log("Không có project nào.");
+    for (const p of projects) {
+      console.log(`${(p.path || `(${p.id})`).padEnd(50)} ${String(p.sessionCount).padStart(3)} session  ${size(p.size).padStart(8)}  ${ago(p.modified)}`);
+    }
+  });
 
 program
   .command("sessions")
   .argument("[project]", "đường dẫn project (mặc định: thư mục hiện tại)")
   .description("Liệt kê session của project, chọn để xoá")
-  .action(todo("sessions"));
+  .action(async (arg?: string) => {
+    const a = agent();
+    const target = resolve(arg ?? process.cwd());
+    const project = (await a.listProjects()).find((p) => p.path === target || p.id === arg);
+    if (!project) {
+      console.error(`Không tìm thấy project: ${arg ?? target}. Chạy "msc projects" để xem danh sách.`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(project.path || project.id);
+    for (const s of await a.listSessions(project.id)) {
+      const mark = s.running ? "  [đang chạy]" : "";
+      console.log(`  ${s.title.padEnd(50)} ${ago(s.modified).padEnd(15)} ${s.gitBranch.padEnd(12)} ${size(s.size).padStart(8)}${mark}`);
+    }
+  });
 
 program
   .command("delete")
