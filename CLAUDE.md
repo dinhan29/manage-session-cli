@@ -1,0 +1,27 @@
+# manage-session-cli
+
+CLI quản lý session của AI agent (hiện: Claude Code). Đọc `README.md` rồi `docs/` trước khi code:
+- `docs/commands.md`: lệnh và nguồn dữ liệu
+- `docs/claude-storage.md`: đường dẫn và quy tắc xoá của Claude
+- `docs/delete-and-backup.md`: hai cách xoá, backup
+- `docs/architecture.md`: cấu trúc, an toàn, lộ trình
+
+Khi đổi hành vi, cập nhật tài liệu tương ứng trong `docs/` cùng lúc.
+
+## Quy ước
+
+- TypeScript + Node 18. Thư viện: `commander`, `@clack/prompts`. Tra Context7 trước khi dùng API.
+- Logic theo agent nằm trong `src/agents/<agent>.ts` qua `AgentAdapter`. `index.ts` và `ui.ts` không biết chi tiết agent.
+- Tìm file theo session id, thiếu thì bỏ qua; parser `.jsonl` chịu lỗi (dòng hỏng thì bỏ qua).
+- Đường dẫn project thật lấy từ `cwd` trong `.jsonl`, không suy từ tên thư mục.
+
+## An toàn (bắt buộc)
+
+- Mọi thao tác xoá có `--dry-run` và bước xác nhận.
+- Chỉ xoá đường dẫn dưới thư mục gốc của agent (kiểm tra `path.resolve`); session id phải khớp UUID.
+- Không chạy test trên `~/.claude` thật; dùng thư mục tạm qua `CLAUDE_CONFIG_DIR`.
+- Không xoá session đang chạy.
+
+## Lệnh
+
+(Điền khi có code: build, test, chạy.)

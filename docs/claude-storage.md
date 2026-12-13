@@ -1,0 +1,35 @@
+# Claude lưu session ở đâu
+
+Nguồn: docs Claude Code (trang `sessions` và `claude-directory`) và kiểm tra trên máy dev (bản 2.1.337).
+`<root>` = `$CLAUDE_CONFIG_DIR` nếu có, không thì `~/.claude/`.
+
+## Các thứ thuộc về 1 session (`<id>`)
+
+`msc` xoá / backup các mục dưới đây, **mục nào không tồn tại thì bỏ qua**.
+
+| Đường dẫn | Nội dung | Ghi chú |
+|---|---|---|
+| `projects/<project>/<id>.jsonl` | Toàn bộ hội thoại | **Bắt buộc.** Đây là thứ `--resume` liệt kê |
+| `projects/<project>/<id>/` | Thư mục phụ: `subagents/`, `tool-results/`, `mcp-tasks/` | Theo docs |
+| `projects/<project>/<id>.orphaned-*`, `<id>.jsonl.superseded-*` | Bản transcript cũ | Theo docs |
+| `file-history/<id>/` | Snapshot để undo sửa file | |
+| `session-env/<id>/` | Biến môi trường | |
+| `debug/<id>.txt` | Log debug | |
+| `image-cache/<id>/`, `uploads/<id>/`, `dev-mods/<id>/` | Cache ảnh, file upload | Theo docs |
+
+Định dạng do Claude quy định và đổi theo phiên bản, nên khi Claude cập nhật cần kiểm tra lại bảng này.
+
+## Không đụng
+
+`projects/<project>/memory/` (dùng chung cả project), `history.jsonl`, `~/.claude.json`, `settings.json`, `.credentials.json`, `plugins/`, `shell-snapshots/`, `backups/`.
+
+## Cách Claude tự dọn (tham khảo)
+
+- Tự xoá file quá `cleanupPeriodDays` (mặc định 30 ngày).
+- `claude purge [path]` xoá dữ liệu của **cả một project**, có `--dry-run`, `--yes`; không có lệnh xoá từng session.
+
+## Về file `.jsonl`
+
+Mỗi dòng là một JSON có trường `type`. `cwd`, `gitBranch`, `timestamp` nằm ở dòng `user`/`system`/`attachment`, **không** ở các dòng đầu. Tiêu đề AI nằm ở dòng `ai-title` (trường `aiTitle`). Dòng hỏng thì bỏ qua.
+
+Session đang chạy: dùng mtime của `.jsonl` (ghi trong vài phút gần đây = đang chạy). ❓ Có thể có cách chính xác hơn.

@@ -1,0 +1,83 @@
+# Các lệnh
+
+Gốc dữ liệu Claude (`<root>`): `$CLAUDE_CONFIG_DIR` nếu có, không thì `~/.claude/`.
+
+## 1. `msc projects`: danh sách project
+
+| Hiển thị | Lấy từ |
+|---|---|
+| Project | Các thư mục con của `<root>/projects/` |
+| Đường dẫn thật | Trường `cwd` trong một file `.jsonl` của project (không suy từ tên thư mục vì tên đã mất thông tin) |
+| Số session | Số file `<id>.jsonl` trong thư mục project |
+| Dung lượng | Tổng kích thước các file đó |
+
+Chọn một project → sang lệnh 2.
+
+## 2. `msc sessions [project]`: danh sách session
+
+Giống `claude --resume`, thêm ô chọn `[ ]` ở đầu mỗi dòng. `[project]` bỏ trống = thư mục đang đứng.
+
+```
+ Sessions - /Users/dinhan/Projects/learn-vocabulary
+ > [x] Context7 MCP plugin              2 hours ago   main    1.2 MB
+   [ ] Thêm tính năng học từ vựng       3 days ago    main    340 KB
+ space chọn - a chọn tất cả - / tìm - enter xoá - esc thoát
+```
+
+| Hiển thị | Lấy từ |
+|---|---|
+| Danh sách | `<root>/projects/<project>/<id>.jsonl` |
+| Tiêu đề | Thử lần lượt: tên đặt bằng `/rename` ❓ → dòng `ai-title` → prompt `user` đầu tiên → "(không có tiêu đề)" |
+| Thời gian | mtime của `.jsonl` ("2 hours ago") |
+| Nhánh git | Trường `gitBranch` |
+| Dung lượng | Kích thước `.jsonl` |
+
+**Hiển thị đúng như `claude --resume`:** không hiện session do `claude -p` / Agent SDK tạo, hay session có prompt đầu là `/loop`. Session đang chạy bị đánh dấu và không cho chọn.
+
+| Phím | Việc |
+|---|---|
+| `↑` `↓` / `k` `j` | Di chuyển |
+| `Space` | Chọn / bỏ chọn |
+| `a` | Chọn tất cả |
+| `/` | Tìm |
+| `Enter` | Sang bước xoá (lệnh 3) |
+| `Esc` | Thoát |
+
+## 3. `msc delete <id...>`: xoá
+
+Chọn xong ở lệnh 2 thì tự vào bước này. Hiện danh sách session, rồi hỏi cách xoá:
+
+```
+Xoá 2 session:
+  - Context7 MCP plugin   (1.2 MB)
+  - (không có tiêu đề)    (12 KB)
+
+Chọn cách xoá:
+ > Chuyển vào backup      khôi phục được trong 30 ngày   (mặc định)
+   Xoá vĩnh viễn          KHÔNG khôi phục được
+   Huỷ
+```
+
+Chi tiết hai cách và điểm khác nhau: [delete-and-backup.md](delete-and-backup.md).
+
+| Cờ | Ý nghĩa |
+|---|---|
+| `--dry-run` | Chỉ in các đường dẫn sẽ bị tác động |
+| `--permanent` | Xoá vĩnh viễn (bỏ qua backup) |
+| `--yes` | Bỏ qua hỏi xác nhận (dùng cho script) |
+
+## 4. `msc trash` và `msc restore <id>`
+
+| Lệnh | Việc |
+|---|---|
+| `msc trash` | Liệt kê session trong backup, kèm ngày xoá và ngày hết hạn |
+| `msc trash --empty` | Xoá vĩnh viễn toàn bộ backup ngay |
+| `msc restore <id>` | Đưa session về chỗ cũ; `claude --resume` thấy lại |
+
+## Cờ dùng chung
+
+`--agent <tên>` chọn agent, mặc định `claude`.
+
+## Để sau
+
+`Ctrl+A` (xem mọi project), `--clean-history`, `--resume`, `--json`, hiện session ẩn của `claude -p`.
