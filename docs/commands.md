@@ -27,7 +27,7 @@ Giống `claude --resume`, thêm ô chọn `[ ]` ở đầu mỗi dòng. `[proje
 | Hiển thị | Lấy từ |
 |---|---|
 | Danh sách | `<root>/projects/<project>/<id>.jsonl` |
-| Tiêu đề | Thử lần lượt: tên đặt bằng `/rename` ❓ → dòng `ai-title` → prompt `user` đầu tiên → "(không có tiêu đề)" |
+| Tiêu đề | Thử lần lượt: tên đặt bằng `/rename` (dòng `custom-title`) → dòng `ai-title` → prompt `user` đầu tiên → "(không có tiêu đề)" |
 | Thời gian | mtime của `.jsonl` ("2 hours ago") |
 | Nhánh git | Trường `gitBranch` |
 | Dung lượng | Kích thước `.jsonl` |

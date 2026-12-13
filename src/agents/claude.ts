@@ -29,12 +29,13 @@ export function parseTranscript(raw: string): Parsed {
   let cwd = "";
   let gitBranch = "";
   let aiTitle = "";
+  let customTitle = "";
   let firstPrompt = "";
   for (const line of raw.split("\n")) {
     if (!line) continue;
     // lọc rẻ trước khi JSON.parse
     const isUser = line.includes('"type":"user"');
-    const isTitle = line.includes('"type":"ai-title"');
+    const isTitle = line.includes('-title"');
     if (!isUser && !isTitle && cwd) continue;
     let d: any;
     try {
@@ -44,6 +45,7 @@ export function parseTranscript(raw: string): Parsed {
     }
     if (!cwd && typeof d.cwd === "string") cwd = d.cwd;
     if (!gitBranch && typeof d.gitBranch === "string") gitBranch = d.gitBranch;
+    if (d.type === "custom-title" && typeof d.customTitle === "string") customTitle = d.customTitle; // /rename
     if (d.type === "ai-title" && typeof d.aiTitle === "string") aiTitle = d.aiTitle;
     if (d.type === "user" && !firstPrompt && !d.isMeta) {
       const t = textOf(d.message?.content).trim();
@@ -54,7 +56,7 @@ export function parseTranscript(raw: string): Parsed {
   return {
     cwd,
     gitBranch,
-    title: aiTitle || oneLine(firstPrompt) || "(không có tiêu đề)",
+    title: customTitle || aiTitle || oneLine(firstPrompt) || "(không có tiêu đề)",
     hidden: firstPrompt.startsWith("/loop"), // Claude không hiện session /loop trong picker
   };
 }

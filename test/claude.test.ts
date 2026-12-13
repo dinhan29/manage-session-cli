@@ -6,6 +6,7 @@ import { createClaudeAdapter } from "../src/agents/claude.js";
 
 const A = "11111111-1111-1111-1111-111111111111";
 const B = "22222222-2222-2222-2222-222222222222";
+const D = "44444444-4444-4444-4444-444444444444";
 const C = "33333333-3333-3333-3333-333333333333";
 const j = (...rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
 
@@ -21,6 +22,13 @@ function fakeRoot() {
     { type: "user", ...base, message: { content: "hello" } },
     { type: "ai-title", aiTitle: "Tiêu đề AI" },
   ) + "dòng hỏng\n");
+  // D: /rename (custom-title) thắng ai-title; lấy dòng cuối
+  writeFileSync(join(dir, `${D}.jsonl`), j(
+    { type: "user", ...base, message: { content: "hi" } },
+    { type: "ai-title", aiTitle: "AI" },
+    { type: "custom-title", customTitle: "tên cũ" },
+    { type: "custom-title", customTitle: "msg-setup" },
+  ));
   // B: không có ai-title -> lấy prompt đầu thật
   writeFileSync(join(dir, `${B}.jsonl`), j({ type: "user", ...base, message: { content: [{ type: "text", text: "làm giúp tôi X" }] } }));
   // C: /loop -> ẩn
@@ -35,13 +43,13 @@ describe("claude adapter", () => {
   it("listProjects: lấy cwd, bỏ project không có session", async () => {
     const ps = await a.listProjects();
     expect(ps).toHaveLength(1);
-    expect(ps[0]).toMatchObject({ id: "-tmp-demo", path: "/tmp/demo", sessionCount: 3 });
+    expect(ps[0]).toMatchObject({ id: "-tmp-demo", path: "/tmp/demo", sessionCount: 4 });
   });
 
   it("listSessions: tiêu đề, bỏ /loop, chịu dòng hỏng", async () => {
     const ss = await a.listSessions("-tmp-demo");
     const titles = Object.fromEntries(ss.map((s) => [s.id, s.title]));
-    expect(titles).toEqual({ [A]: "Tiêu đề AI", [B]: "làm giúp tôi X" });
+    expect(titles).toEqual({ [A]: "Tiêu đề AI", [B]: "làm giúp tôi X", [D]: "msg-setup" });
     expect(ss[0].gitBranch).toBe("main");
   });
 });
