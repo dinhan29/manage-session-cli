@@ -95,4 +95,4 @@ Hai lệnh này do `commander` tự sinh, không cần viết thêm code xử l�
 
 ## Để sau
 
-`Ctrl+A` (xem mọi project), `--keep-days` (đổi hạn backup), `--clean-history`, `--resume`, `--json`, hiện session ẩn của `claude -p`.
+Xem danh sách đầy đủ ở mục "Mở rộng" trong `architecture.md`.

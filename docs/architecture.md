@@ -49,13 +49,42 @@ Adapter chỉ **liệt kê** file thuộc session. Việc di chuyển vào backu
 
 Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@clack/prompts` là thư viện duy nhất đã tra có chọn nhiều kèm tìm kiếm sẵn.
 
-## Các bước
+## Tình trạng
 
-- [x] 1. Khởi tạo project (`package.json` có `bin`, `tsconfig`, khung lệnh trong `src/index.ts`)
-- [x] 2. Kiểm tra `.jsonl` thật (kết quả ở `claude-storage.md`)
-- [x] 3. Adapter Claude + `msc projects`, `msc sessions` (chỉ in)
-- [x] 4. `msc delete --dry-run`
-- [x] 5. Backup (`trash.ts`), xoá vĩnh viễn, hỏi chọn cách xoá
-- [x] 6. `msc trash`, `msc restore`, hỏi dọn backup quá hạn
-- [x] 7. Chế độ tương tác `msc` (project → session → xoá)
-- [ ] 8. Test trên thư mục giả; `npm link` dùng thử
+| Phần | Trạng thái | Ghi chú |
+|---|---|---|
+| Khung project (TypeScript, commander, clack, vitest) | Xong | Node >= 22.12 |
+| Đọc project và session của Claude | Xong | Tiêu đề lấy từ `/rename`, tiêu đề AI hoặc prompt đầu |
+| Xoá session (`msc delete`) | Xong | Có `--dry-run`, `--yes`, `--permanent`; chọn vào backup hoặc xoá vĩnh viễn |
+| Backup, `msc trash`, `msc restore` | Xong | Hỏi `[y/N]` dọn backup quá 30 ngày |
+| Màn hình tương tác (`msc`) | Xong | Chọn nhiều bằng Tab, gõ để lọc, Esc để quay lại |
+| Test tự động | Xong | 13 test trên thư mục giả |
+| Dùng thử trên terminal thật (`npm link`) | **Chưa** | Người dùng tự làm, xem README |
+
+## Mở rộng
+
+### Thêm một agent mới (ví dụ Codex)
+1. Viết `src/agents/<agent>.ts` theo interface `AgentAdapter` (`listProjects`, `listSessions`, `planDelete`, `root`).
+2. Đăng ký trong `src/agents/index.ts`.
+3. Viết `docs/<agent>-storage.md` (session lưu ở đâu, xoá gì) giống `claude-storage.md`.
+4. Thêm test trên thư mục giả như `test/claude.test.ts`.
+5. Dùng bằng `msc --agent <tên>`.
+
+Phần dùng chung, không cần sửa: UI, backup/restore, xoá, `trash`. Một điều chưa chắc: backup ghi `agent` và `root` trong manifest, nên mỗi agent cần `root` riêng; `msc restore` hiện chỉ tìm đúng agent đang chọn.
+
+### Việc làm sau
+
+| Việc | Ghi chú |
+|---|---|
+| Phát hiện session đang chạy chính xác hơn | Hiện đoán theo mtime 5 phút. Ưu tiên cao vì liên quan an toàn khi xoá |
+| Hiện session ẩn của `claude -p` / SDK | Chưa biết giá trị `entrypoint` của loại này |
+| `Ctrl+A` xem mọi project | Giống picker của Claude |
+| `--clean-history` | Lọc dòng trong `history.jsonl`, cần lưu vào backup để khôi phục |
+| `--keep-days` | Đổi hạn backup (hiện cố định 30 ngày) |
+| `--json` | In JSON cho script |
+| `--resume` | Mở `claude --resume <id>` sau khi chọn |
+| Phân biệt Esc và Ctrl+C | Phụ thuộc thư viện prompt |
+| Cộng dung lượng thư mục phụ `<id>/` vào danh sách | Hiện chỉ tính file `.jsonl` |
+| Đọc file `.jsonl` theo dòng | Hiện đọc cả file, chậm với file rất lớn |
+| Đọc phiên bản từ `package.json` | Hiện ghi cứng `0.0.1` trong `src/index.ts` |
+| `npm publish` | Khi muốn chia sẻ |
