@@ -6,6 +6,7 @@ import { isTTY, pickAndDelete, runInteractive } from "./interactive.js";
 import { runDelete, type DeleteOpts } from "./delete.js";
 import { getAdapter } from "./agents/index.js";
 import { ago, size } from "./format.js";
+import { runTrashInteractive } from "./trash-ui.js";
 import { releasePromptIo } from "./prompt-io.js";
 
 const program = new Command();
@@ -82,6 +83,10 @@ program
   .option("--empty", "xoá vĩnh viễn toàn bộ backup")
   .option("--yes", "bỏ qua bước xác nhận")
   .action(async (opts) => {
+    if (isTTY() && !opts.empty) {
+      if (!(await runTrashInteractive(agent()))) process.exitCode = 1;
+      return;
+    }
     if (!(await runTrash(opts))) process.exitCode = 1;
   });
 

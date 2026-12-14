@@ -7,6 +7,7 @@ src/
   index.ts        # khai báo lệnh (commander)
   ui.ts           # chọn / xác nhận, dùng chung mọi agent
   types.ts        # Project, Session, AgentAdapter
+  trash-ui.ts     # msc trash tương tác: project -> backup -> khôi phục / xoá vĩnh viễn
   trash.ts        # backup / restore / tự xoá khi hết hạn (dùng chung mọi agent)
   agents/
     index.ts      # đăng ký adapter

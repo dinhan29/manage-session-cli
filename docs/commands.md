@@ -75,7 +75,7 @@ Chi tiết hai cách và điểm khác nhau: [delete-and-backup.md](delete-and-b
 
 | Lệnh | Việc |
 |---|---|
-| `msc trash` | Liệt kê session trong backup, kèm ngày xoá và ngày hết hạn |
+| `msc trash` | Có terminal: chọn project (gom theo `projectPath` trong manifest) → danh sách backup kiểu `msc sessions` (Tab chọn; mục "Tất cả" ở đầu đồng bộ hai chiều với các ô bên dưới; có dòng `Đã chọn x/y`; Enter khi chưa tick gì thì không làm gì, giống danh sách session) → menu hành động, mặc định **Khôi phục**, kế đó "Xoá vĩnh viễn" (đỏ, hỏi lại `[y/N]`). Khôi phục nhiều session: session nào lỗi (trùng file) thì báo riêng, các session còn lại vẫn khôi phục. Esc lùi một bước. Không có terminal: in danh sách phẳng, kèm ngày xoá và ngày hết hạn |
 | `msc trash --empty` | Xoá vĩnh viễn toàn bộ backup ngay |
 | `msc restore <id>` | Đưa session về chỗ cũ; `claude --resume` thấy lại. Từ chối nếu chỗ cũ đã có file trùng |
 
