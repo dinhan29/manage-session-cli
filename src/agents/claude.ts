@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { open, readdir, readFile, stat } from "node:fs/promises";
 import { assertInside, pathSize } from "../fsutil.js";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -71,6 +71,48 @@ export function parseTranscript(raw: string): Parsed {
   };
 }
 
+const HEAD_BYTES = 256 * 1024;
+
+// cwd nằm ở những dòng đầu; chỉ đọc phần đầu file thay vì cả file (có thể hàng chục MB).
+async function readCwd(file: string): Promise<string> {
+  const fh = await open(file, "r");
+  try {
+    const buf = Buffer.alloc(HEAD_BYTES);
+    const { bytesRead } = await fh.read(buf, 0, HEAD_BYTES, 0);
+    const lines = buf.toString("utf8", 0, bytesRead).split("\n");
+    if (bytesRead === HEAD_BYTES) lines.pop(); // dòng cuối có thể bị cắt dở
+    for (const line of lines) {
+      if (!line.includes('"cwd"')) continue;
+      try {
+        const d = JSON.parse(line);
+        if (typeof d.cwd === "string") return d.cwd;
+      } catch {
+        /* dòng hỏng thì bỏ qua */
+      }
+    }
+    if (bytesRead < HEAD_BYTES) return "";
+  } finally {
+    await fh.close();
+  }
+  return parseTranscript(await readFile(file, "utf8")).cwd; // hiếm: cwd nằm sau 256KB
+}
+
+// Chạy song song tối đa `limit` tác vụ, giữ nguyên thứ tự kết quả.
+async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+const CONCURRENCY = 8;
+
 export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
   const projectsDir = join(root, "projects");
 
@@ -82,11 +124,20 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     }
   }
 
+  // Cache theo (mtime, size): quay lại danh sách không phải parse lại file không đổi.
+  const cache = new Map<string, { key: string; p: Parsed }>();
+
   async function loadSession(projectId: string, f: string): Promise<{ session: Session; cwd: string; hidden: boolean } | null> {
     const file = join(projectsDir, projectId, f);
     try {
-      const [st, raw] = await Promise.all([stat(file), readFile(file, "utf8")]);
-      const p = parseTranscript(raw);
+      const st = await stat(file);
+      const key = `${st.mtimeMs}:${st.size}`;
+      let hit = cache.get(file);
+      if (!hit || hit.key !== key) {
+        hit = { key, p: parseTranscript(await readFile(file, "utf8")) };
+        cache.set(file, hit);
+      }
+      const p = hit.p;
       const session: Session = {
         id: f.slice(0, -".jsonl".length),
         projectId,
@@ -103,11 +154,8 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
   }
 
   async function listSessions(projectId: string): Promise<Session[]> {
-    const out: Session[] = [];
-    for (const f of await sessionFiles(projectId)) {
-      const r = await loadSession(projectId, f);
-      if (r && !r.hidden) out.push(r.session);
-    }
+    const loaded = await mapLimit(await sessionFiles(projectId), CONCURRENCY, (f) => loadSession(projectId, f));
+    const out = loaded.flatMap((r) => (r && !r.hidden ? [r.session] : []));
     return out.sort((a, b) => b.modified.getTime() - a.modified.getTime());
   }
 
@@ -159,10 +207,9 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     } catch {
       return [];
     }
-    const out: Project[] = [];
-    for (const id of dirs) {
+    const results = await mapLimit(dirs, CONCURRENCY, async (id): Promise<Project | null> => {
       const files = await sessionFiles(id);
-      if (files.length === 0) continue; // ví dụ thư mục chỉ có memory/
+      if (files.length === 0) return null; // ví dụ thư mục chỉ có memory/
       let size = 0;
       let modified = new Date(0);
       let path = "";
@@ -171,10 +218,11 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
         const st = await stat(file);
         size += st.size;
         if (st.mtime > modified) modified = st.mtime;
-        if (!path) path = parseTranscript(await readFile(file, "utf8")).cwd;
+        if (!path) path = await readCwd(file);
       }
-      out.push({ id, path, sessionCount: files.length, size, modified });
-    }
+      return { id, path, sessionCount: files.length, size, modified };
+    });
+    const out = results.filter((x): x is Project => x !== null);
     return out.sort((a, b) => b.modified.getTime() - a.modified.getTime());
   }
 

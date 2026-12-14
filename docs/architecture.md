@@ -49,6 +49,8 @@ Adapter chỉ **liệt kê** file thuộc session. Việc di chuyển vào backu
 
 Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@clack/prompts` là thư viện duy nhất đã tra có chọn nhiều kèm tìm kiếm sẵn.
 
+**Input của prompt (`src/prompt-io.ts`)**: mọi lời gọi clack phải truyền `...promptIo()`. Trên Windows (ConPTY, nhất là terminal VS Code), clack tắt raw mode và tạm dừng stdin sau mỗi prompt, prompt sau bật lại; phím bị nuốt nên vào lại danh sách (Esc rồi vào lại) thì không bấm được gì. `promptIo()` bật raw mode một lần, giữ stdin chạy và đưa phím vào clack qua một luồng dùng chung; `index.ts` gọi `releasePromptIo()` khi kết thúc.
+
 ## Tình trạng
 
 | Phần | Trạng thái | Ghi chú |

@@ -1,6 +1,7 @@
 import { cancel, confirm, isCancel, select } from "@clack/prompts";
 import { relative } from "node:path";
 import { ago, size } from "./format.js";
+import { promptIo } from "./prompt-io.js";
 import { KEEP_DAYS, deletePermanently, moveToTrash } from "./trash.js";
 import type { AgentAdapter, DeletePlan } from "./types.js";
 
@@ -52,6 +53,7 @@ export async function runDelete(agent: AgentAdapter, ids: string[], opts: Delete
     console.log("");
     if (!permanent) {
       const choice = await select({
+        ...promptIo(),
         message: `Xoá ${plans.length} session (${size(bytes)}). Chọn cách xoá:`,
         initialValue: "backup",
         options: [
@@ -68,6 +70,7 @@ export async function runDelete(agent: AgentAdapter, ids: string[], opts: Delete
     }
     if (permanent) {
       const sure = await confirm({
+        ...promptIo(),
         message: `Xoá VĨNH VIỄN ${plans.length} session (${size(bytes)})? Không thể hoàn tác.`,
         initialValue: false,
       });

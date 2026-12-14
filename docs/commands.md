@@ -38,6 +38,8 @@ Giống `claude --resume` (bản in thuần khi không có terminal), thêm ô c
 
 **Hiển thị đúng như `claude --resume`:** không hiện session do `claude -p` / Agent SDK tạo, hay session có prompt đầu là `/loop`. Session đang chạy bị đánh dấu và không cho chọn.
 
+**Bố cục:** mỗi session hai dòng như `claude --resume`: dòng trên là tiêu đề, dòng dưới là `thời gian · branch · dung lượng` (thêm `đang chạy` nếu có). Ô tìm chỉ lọc theo tiêu đề và branch, không lọc theo dòng thông tin. Thời gian lấy từ `mtime` của file; chưa xác nhận `claude --resume` dùng `mtime` hay timestamp của dòng cuối (hai giá trị lệch nhau chừng chục giây).
+
 | Phím | Việc |
 |---|---|
 | `↑` `↓` / `k` `j` | Di chuyển |

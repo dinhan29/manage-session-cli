@@ -6,6 +6,7 @@ import { isTTY, pickAndDelete, runInteractive } from "./interactive.js";
 import { runDelete, type DeleteOpts } from "./delete.js";
 import { getAdapter } from "./agents/index.js";
 import { ago, size } from "./format.js";
+import { releasePromptIo } from "./prompt-io.js";
 
 const program = new Command();
 
@@ -92,4 +93,8 @@ program
     if (!(await runRestore(agent(), id))) process.exitCode = 1;
   });
 
-await program.parseAsync();
+try {
+  await program.parseAsync();
+} finally {
+  releasePromptIo(); // trả stdin/raw mode về bình thường để tiến trình thoát
+}

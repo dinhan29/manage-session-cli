@@ -1,5 +1,6 @@
 import { confirm, isCancel } from "@clack/prompts";
 import { ago, size } from "./format.js";
+import { promptIo } from "./prompt-io.js";
 import { KEEP_DAYS, isExpired, listTrash, removeEntries, restoreEntry } from "./trash.js";
 import type { AgentAdapter } from "./types.js";
 
@@ -13,6 +14,7 @@ export async function offerCleanExpired(): Promise<void> {
     if (expired.length === 0) return;
     const bytes = expired.reduce((n, e) => n + e.size, 0);
     const yes = await confirm({
+      ...promptIo(),
       message: `Có ${expired.length} session trong backup đã quá ${KEEP_DAYS} ngày (${size(bytes)}). Xoá vĩnh viễn?`,
       initialValue: false,
     });
@@ -41,7 +43,7 @@ export async function runTrash(opts: { empty?: boolean; yes?: boolean }): Promis
       console.error("Không có terminal để hỏi xác nhận. Thêm --yes nếu chắc chắn.");
       return false;
     }
-    const sure = await confirm({ message: `Xoá VĨNH VIỄN toàn bộ ${entries.length} backup? Không thể hoàn tác.`, initialValue: false });
+    const sure = await confirm({ ...promptIo(), message: `Xoá VĨNH VIỄN toàn bộ ${entries.length} backup? Không thể hoàn tác.`, initialValue: false });
     if (isCancel(sure) || !sure) return true;
   }
   await removeEntries(entries);
