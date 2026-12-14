@@ -23,18 +23,18 @@ Giống `claude --resume` (bản in thuần khi không có terminal), thêm ô c
 
 ```
  Sessions - /Users/dinhan/Projects/learn-vocabulary
- > [x] Context7 MCP plugin              2 hours ago   main    1.2 MB
-   [ ] Thêm tính năng học từ vựng       3 days ago    main    340 KB
+ > [x] Context7 MCP plugin              2 hours ago   main    1.2MB
+   [ ] Thêm tính năng học từ vựng       3 days ago    main    340.1KB
  gõ chữ để tìm - tab chọn - enter xoá - esc quay lại
 ```
 
 | Hiển thị | Lấy từ |
 |---|---|
 | Danh sách | `<root>/projects/<project>/<id>.jsonl` |
-| Tiêu đề | Thử lần lượt: tên đặt bằng `/rename` (dòng `custom-title`) → dòng `ai-title` → prompt `user` đầu tiên → "(không có tiêu đề)" |
+| Tiêu đề | Thử lần lượt: tên đặt bằng `/rename` (dòng `custom-title`) → dòng `ai-title` → prompt `user` đầu tiên → **tên lệnh slash đầu tiên** (`/clear`, `/login`; bỏ tham số) → "(không có tiêu đề)" |
 | Thời gian | mtime của `.jsonl` ("2 hours ago") |
 | Nhánh git | Trường `gitBranch` |
-| Dung lượng | Kích thước `.jsonl` |
+| Dung lượng | Kích thước `.jsonl`, định dạng như `claude --resume`: một chữ số thập phân, không có khoảng trắng (`3.7KB`, `1.3MB`) |
 
 **Hiển thị đúng như `claude --resume`:** không hiện session do `claude -p` / Agent SDK tạo, hay session có prompt đầu là `/loop`. Session đang chạy bị đánh dấu và không cho chọn.
 
@@ -52,8 +52,8 @@ Chọn xong ở lệnh 2 thì tự vào bước này. Hiện danh sách session,
 
 ```
 Xoá 2 session:
-  - Context7 MCP plugin   (1.2 MB)
-  - (không có tiêu đề)    (12 KB)
+  - Context7 MCP plugin   (1.2MB)
+  - /clear                (12.0KB)
 
 Chọn cách xoá:
  > Chuyển vào backup      khôi phục được trong 30 ngày   (mặc định)

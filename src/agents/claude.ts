@@ -26,6 +26,12 @@ function textOf(content: unknown): string {
   return "";
 }
 
+// Lệnh slash được lưu dạng <command-name>/x</command-name>...<command-args>y</command-args>.
+// `claude --resume` chỉ hiện tên lệnh (ví dụ "/clear"), không hiện tham số.
+function commandOf(text: string): string {
+  return /<command-name>\s*([^<]*?)\s*<\/command-name>/.exec(text)?.[1] ?? "";
+}
+
 // shortcut: đọc cả file vào bộ nhớ; nâng cấp lên đọc từng dòng nếu gặp file hàng trăm MB.
 export function parseTranscript(raw: string): Parsed {
   let cwd = "";
@@ -33,6 +39,7 @@ export function parseTranscript(raw: string): Parsed {
   let aiTitle = "";
   let customTitle = "";
   let firstPrompt = "";
+  let firstCommand = "";
   for (const line of raw.split("\n")) {
     if (!line) continue;
     // lọc rẻ trước khi JSON.parse
@@ -52,13 +59,14 @@ export function parseTranscript(raw: string): Parsed {
     if (d.type === "user" && !firstPrompt && !d.isMeta) {
       const t = textOf(d.message?.content).trim();
       if (t && !t.startsWith("<")) firstPrompt = t; // bỏ /clear, caveat... (bắt đầu bằng thẻ)
+      else if (!firstCommand) firstCommand = commandOf(t);
     }
   }
   const oneLine = (s: string) => s.replace(/\s+/g, " ").slice(0, 80);
   return {
     cwd,
     gitBranch,
-    title: customTitle || aiTitle || oneLine(firstPrompt) || "(không có tiêu đề)",
+    title: customTitle || aiTitle || oneLine(firstPrompt) || oneLine(firstCommand) || "(không có tiêu đề)",
     hidden: firstPrompt.startsWith("/loop"), // Claude không hiện session /loop trong picker
   };
 }

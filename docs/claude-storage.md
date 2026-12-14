@@ -36,7 +36,7 @@ Session đang chạy: dùng mtime của `.jsonl` (ghi trong vài phút gần đ�
 
 ## Đã kiểm tra khi code (bước 2)
 
-- **Tiêu đề từ prompt:** các dòng `user` đầu thường là nhiễu (`isMeta: true`, hoặc nội dung bắt đầu bằng `<command-name>`, `<local-command-caveat>`). Phải bỏ chúng. Session chỉ chứa lệnh slash (`/clear`, `/plugin`...) không có prompt thật → "(không có tiêu đề)". Nội dung `message.content` có thể là chuỗi hoặc mảng block.
+- **Tiêu đề từ prompt:** các dòng `user` đầu thường là nhiễu (`isMeta: true`, hoặc nội dung bắt đầu bằng `<command-name>`, `<local-command-caveat>`). Phải bỏ chúng. Session chỉ chứa lệnh slash (`/clear`, `/login`...) không có prompt thật → lấy **tên lệnh** từ thẻ `<command-name>`, bỏ `<command-args>` (đối chiếu với `claude --resume`: session `/clear` kèm tham số vẫn hiện `/clear`). Không có cả lệnh → "(không có tiêu đề)". Nội dung `message.content` có thể là chuỗi hoặc mảng block.
 - **`ai-title`:** nhiều session không có; nếu có nhiều dòng thì lấy dòng cuối.
 - **Tên `/rename`:** dòng `{"type":"custom-title","customTitle":"..."}` (kèm `agent-name`), có thể lặp nhiều lần → lấy dòng cuối. Ưu tiên cao hơn `ai-title`. Ngoài ra còn file `<id>/custom-title.json` trong thư mục phụ của session (bị xoá cùng thư mục `<id>/`).
 - **Phát hiện `claude -p`/SDK:** mỗi dòng `user` có trường `entrypoint` (thấy giá trị `cli`). ❓ Giá trị của session `-p` chưa biết nên chưa lọc. Hiện chỉ lọc session có prompt đầu là `/loop`.

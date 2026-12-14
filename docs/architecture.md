@@ -54,7 +54,7 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 | Phần | Trạng thái | Ghi chú |
 |---|---|---|
 | Khung project (TypeScript, commander, clack, vitest) | Xong | Node >= 22.12 |
-| Đọc project và session của Claude | Xong | Tiêu đề lấy từ `/rename`, tiêu đề AI hoặc prompt đầu |
+| Đọc project và session của Claude | Xong | Tiêu đề lấy từ `/rename`, tiêu đề AI, prompt đầu hoặc tên lệnh slash đầu |
 | Xoá session (`msc delete`) | Xong | Có `--dry-run`, `--yes`, `--permanent`; chọn vào backup hoặc xoá vĩnh viễn |
 | Backup, `msc trash`, `msc restore` | Xong | Hỏi `[y/N]` dọn backup quá 30 ngày |
 | Màn hình tương tác (`msc`) | Xong | Chọn nhiều bằng Tab, gõ để lọc, Esc để quay lại |
