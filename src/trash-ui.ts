@@ -105,10 +105,6 @@ async function pickInGroup(agent: AgentAdapter, path: string): Promise<boolean> 
       filter: (search, option) => option.value === ALL || !!byId.get(option.value)?.title.toLowerCase().includes(search.toLowerCase()),
     });
     if (typeof ids === "symbol") return ok; // Esc / Ctrl+C
-    if (ids.length === 0) {
-      console.log("Chưa chọn session nào. Dùng Tab để chọn.");
-      continue;
-    }
     const chosen = entries.filter((e) => ids.includes(e.id));
     if (!(await act(agent, chosen))) ok = false;
   }

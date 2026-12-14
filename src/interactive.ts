@@ -1,9 +1,11 @@
-import { autocompleteMultiselect, cancel, isCancel, select } from "@clack/prompts";
+import { cancel, isCancel, select } from "@clack/prompts";
 import { runDelete } from "./delete.js";
 import { ago, size } from "./format.js";
+import { pickMany } from "./multipick.js";
 import { promptIo } from "./prompt-io.js";
 import type { AgentAdapter, Project } from "./types.js";
 
+const ALL = "__all__";
 export const isTTY = () => !!(process.stdin.isTTY && process.stdout.isTTY);
 export async function pickProject(agent: AgentAdapter): Promise<Project | undefined> {
   const projects = await agent.listProjects();
@@ -38,30 +40,32 @@ export async function pickAndDelete(agent: AgentAdapter, project: Project): Prom
       return ok;
     }
     const byId = new Map(sessions.map((s) => [s.id, s]));
-    const ids = await autocompleteMultiselect({
+    const ids = await pickMany({
       ...promptIo(),
-      message: `Session của ${project.path || project.id} (gõ để lọc, Tab chọn, Enter xoá, Esc quay lại):`,
-      placeholder: "Gõ để tìm...",
+      message: `Session của ${project.path || project.id}`,
       maxItems: 12,
+      allValue: ALL,
       // Giống `claude --resume`: tiêu đề một dòng, dòng dưới là "thời gian · branch · dung lượng".
-      options: sessions.map((s) => ({
-        value: s.id,
-        // Mục bị khoá (đang chạy) được clack gạch ngang cả label; "\x1b[29m" ngay sau tên tắt gạch, nên chỉ gạch tên.
-        label: `${s.title}${s.running ? "\x1b[29m" : ""}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? "đang chạy" : ""].filter(Boolean).join(" · ")}\n`, // \n cuối: dòng trống giữa các session
-        disabled: s.running, // không cho chọn session đang chạy
-      })),
+      options: [
+        { value: ALL, label: `Tất cả ${sessions.filter((s) => !s.running).length} session\n` },
+        ...sessions.map((s) => ({
+          value: s.id,
+          // Mục bị khoá (đang chạy) được gạch ngang cả label; "\x1b[29m" ngay sau tên tắt gạch, nên chỉ gạch tên.
+          label: `${s.title}${s.running ? "\x1b[29m" : ""}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? "đang chạy" : ""].filter(Boolean).join(" · ")}\n`,
+          disabled: s.running, // không cho chọn session đang chạy
+        })),
+      ],
       // Chỉ lọc theo tiêu đề và branch, không lọc theo dòng thông tin (gõ "m" không khớp mọi session vì "main"/"MB").
       filter: (search, option) => {
+        if (option.value === ALL) return true;
         const s = byId.get(option.value);
         return !!s && `${s.title} ${s.gitBranch}`.toLowerCase().includes(search.toLowerCase());
       },
     });
-    if (isCancel(ids)) return ok; // Esc / Ctrl+C: clack không phân biệt hai phím này
-    if (ids.length === 0) {
-      console.log("Chưa chọn session nào. Dùng Tab để chọn.");
-      continue;
-    }
-    if (!(await runDelete(agent, ids, {}))) ok = false;
+    if (typeof ids === "symbol") return ok; // Esc / Ctrl+C: clack không phân biệt hai phím này
+    const picked = ids.filter((id) => id !== ALL);
+    if (picked.length === 0) continue; // chỉ còn mục "tất cả" mà không có session nào chọn được
+    if (!(await runDelete(agent, picked, {}))) ok = false;
   }
 }
 
