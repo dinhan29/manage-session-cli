@@ -1,6 +1,7 @@
 import { cancel, isCancel, select } from "@clack/prompts";
 import { runDelete } from "./delete.js";
 import { ago, size } from "./format.js";
+import { t } from "./i18n.js";
 import { pickMany } from "./multipick.js";
 import { promptIo } from "./prompt-io.js";
 import type { AgentAdapter, Project } from "./types.js";
@@ -10,20 +11,20 @@ export const isTTY = () => !!(process.stdin.isTTY && process.stdout.isTTY);
 export async function pickProject(agent: AgentAdapter): Promise<Project | undefined> {
   const projects = await agent.listProjects();
   if (projects.length === 0) {
-    console.log("Không có project nào.");
+    console.log(t("list.noProjects"));
     return;
   }
   const choice = await select({
     ...promptIo(),
-    message: "Chọn project (Esc để thoát):",
+    message: t("pick.project"),
     options: projects.map((p) => ({
       value: p.id,
       label: p.path || `(${p.id})`,
-      hint: `${p.sessionCount} session · ${size(p.size)} · ${ago(p.modified)}`,
+      hint: `${t("count.sessions", { n: p.sessionCount })} · ${size(p.size)} · ${ago(p.modified)}`,
     })),
   });
   if (isCancel(choice)) {
-    cancel("Đã thoát.");
+    cancel(t("common.exited"));
     return;
   }
   return projects.find((p) => p.id === choice);
@@ -36,22 +37,22 @@ export async function pickAndDelete(agent: AgentAdapter, project: Project): Prom
   for (;;) {
     const sessions = await agent.listSessions(project.id);
     if (sessions.length === 0) {
-      console.log("Project này không có session nào.");
+      console.log(t("list.noSessions"));
       return ok;
     }
     const byId = new Map(sessions.map((s) => [s.id, s]));
     const ids = await pickMany({
       ...promptIo(),
-      message: `Session của ${project.path || project.id}`,
+      message: t("pick.sessionsOf", { path: project.path || project.id }),
       maxItems: 12,
       allValue: ALL,
       // Giống `claude --resume`: tiêu đề một dòng, dòng dưới là "thời gian · branch · dung lượng".
       options: [
-        { value: ALL, label: `Tất cả ${sessions.filter((s) => !s.running).length} session\n` },
+        { value: ALL, label: t("pick.all", { n: sessions.filter((s) => !s.running).length }) + "\n" },
         ...sessions.map((s) => ({
           value: s.id,
           // Mục bị khoá (đang chạy) được gạch ngang cả label; "\x1b[29m" ngay sau tên tắt gạch, nên chỉ gạch tên.
-          label: `${s.title}${s.running ? "\x1b[29m" : ""}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? "đang chạy" : ""].filter(Boolean).join(" · ")}\n`,
+          label: `${s.title}${s.running ? "\x1b[29m" : ""}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? t("state.running") : ""].filter(Boolean).join(" · ")}\n`,
           disabled: s.running, // không cho chọn session đang chạy
         })),
       ],

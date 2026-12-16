@@ -8,6 +8,9 @@ src/
   ui.ts           # chọn / xác nhận, dùng chung mọi agent
   types.ts        # Project, Session, AgentAdapter
   trash-ui.ts     # msc trash tương tác: project -> backup -> khôi phục / xoá vĩnh viễn
+  i18n.ts         # t(key, params), ngôn ngữ hiện tại
+  language.ts     # chọn ngôn ngữ lần đầu, lệnh `msc language`, đọc/ghi ~/.msc/config.json
+  locales/        # en.ts (bản gốc), vi.ts (phải đủ key, typecheck kiểm tra)
   trash.ts        # backup / restore / tự xoá khi hết hạn (dùng chung mọi agent)
   agents/
     index.ts      # đăng ký adapter
@@ -52,6 +55,10 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 
 **Input của prompt (`src/prompt-io.ts`)**: mọi lời gọi clack phải truyền `...promptIo()`. Trên Windows (ConPTY, nhất là terminal VS Code), clack tắt raw mode và tạm dừng stdin sau mỗi prompt, prompt sau bật lại; phím bị nuốt nên vào lại danh sách (Esc rồi vào lại) thì không bấm được gì. `promptIo()` bật raw mode một lần, giữ stdin chạy và đưa phím vào clack qua một luồng dùng chung; `index.ts` gọi `releasePromptIo()` khi kết thúc.
 
+## Ngôn ngữ (i18n)
+
+Không dùng thư viện. Mọi chữ hiển thị đi qua `t("key", { tham số })`; chuỗi nằm trong `src/locales/`. Thêm chữ mới = thêm key vào `en.ts` và `vi.ts` (thiếu key ở `vi.ts` là lỗi typecheck). Số nhiều viết `"một|nhiều"`, chọn theo tham số `n`. Không gọi `t()` ở mức module (lúc import chưa chọn ngôn ngữ); `index.ts` gọi `initLang()` trước khi dựng lệnh. Thêm ngôn ngữ = thêm file `locales/<mã>.ts` và một dòng trong `LANGS` (`i18n.ts`). Comment trong code và tài liệu `docs/` vẫn là tiếng Việt.
+
 ## Tình trạng
 
 | Phần | Trạng thái | Ghi chú |
@@ -61,7 +68,8 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 | Xoá session (`msc delete`) | Xong | Có `--dry-run`, `--yes`, `--permanent`; chọn vào backup hoặc xoá vĩnh viễn |
 | Backup, `msc trash`, `msc restore` | Xong | Hỏi `[y/N]` dọn backup quá 30 ngày |
 | Màn hình tương tác (`msc`) | Xong | Chọn nhiều bằng Tab, gõ để lọc, Esc để quay lại |
-| Test tự động | Xong | 13 test trên thư mục giả |
+| Ngôn ngữ EN/VN, `msc language` | Xong | Mặc định EN, hỏi ở lần chạy đầu có terminal |
+| Test tự động | Xong | Test trên thư mục giả |
 | Dùng thử trên terminal thật (`npm link`) | **Chưa** | Người dùng tự làm, xem README |
 
 ## Mở rộng

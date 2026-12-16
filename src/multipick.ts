@@ -1,6 +1,7 @@
 import { AutocompletePrompt } from "@clack/core";
 import { S_BAR, S_BAR_END, S_CHECKBOX_INACTIVE, S_CHECKBOX_SELECTED, limitOptions, symbol } from "@clack/prompts";
 import { styleText } from "node:util";
+import { t } from "./i18n.js";
 
 export interface PickOption {
   value: string;
@@ -22,7 +23,6 @@ export function pickMany(opts: {
 }): Promise<string[] | symbol> {
   const { allValue } = opts;
   const itemValues = opts.options.filter((o) => o.value !== allValue && !o.disabled).map((o) => o.value);
-  const placeholder = "Gõ để tìm...";
 
   const prompt: AutocompletePrompt<PickOption> = new AutocompletePrompt<PickOption>({
     options: opts.options,
@@ -35,17 +35,17 @@ export function pickMany(opts: {
       const bar = styleText("gray", S_BAR);
       const head = `${bar}\n${symbol(this.state)}  ${opts.message}\n`;
       const typed = this.userInput;
-      const shown = this.isNavigating || typed === "" ? styleText("dim", typed === "" ? placeholder : typed) : this.userInputWithCursor;
-      const matches = this.filteredOptions.length !== this.options.length ? styleText("dim", ` (${this.filteredOptions.length} kết quả)`) : "";
-      if (this.state === "submit") return `${head}${bar}  ${styleText("dim", `${this.selectedValues.filter((v) => v !== allValue).length} session đã chọn`)}`;
+      const shown = this.isNavigating || typed === "" ? styleText("dim", typed === "" ? t("pick.search") : typed) : this.userInputWithCursor;
+      const matches = this.filteredOptions.length !== this.options.length ? styleText("dim", ` (${t("pick.results", { n: this.filteredOptions.length })})`) : "";
+      if (this.state === "submit") return `${head}${bar}  ${styleText("dim", t("pick.selected", { n: this.selectedValues.filter((v) => v !== allValue).length }))}`;
       if (this.state === "cancel") return `${head}${bar}  ${styleText(["strikethrough", "dim"], typed)}`;
       const color = "cyan";
       const pre = `${styleText(color, S_BAR)}  `;
-      const top = [...`${head}${styleText(color, S_BAR)}`.split("\n"), `${pre}${styleText("dim", "Tìm:")} ${shown}${matches}`];
-      if (this.filteredOptions.length === 0 && typed) top.push(`${pre}${styleText("yellow", "Không có kết quả")}`);
+      const top = [...`${head}${styleText(color, S_BAR)}`.split("\n"), `${pre}${styleText("dim", t("pick.searchLabel"))} ${shown}${matches}`];
+      if (this.filteredOptions.length === 0 && typed) top.push(`${pre}${styleText("yellow", t("pick.noResults"))}`);
       const picked = this.selectedValues.filter((v) => v !== allValue).length;
-      const count = picked > 0 ? [`${pre}${styleText("green", `Đã chọn ${picked}/${itemValues.length}`)}`] : [];
-      const foot = [...count, `${pre}${styleText("dim", "↑/↓ di chuyển • Tab/Space chọn • Enter chọn hành động • Esc quay lại")}`, styleText(color, S_BAR_END)];
+      const count = picked > 0 ? [`${pre}${styleText("green", t("pick.count", { n: picked, total: itemValues.length }))}`] : [];
+      const foot = [...count, `${pre}${styleText("dim", t("pick.hint"))}`, styleText(color, S_BAR_END)];
       const list = limitOptions({
         cursor: this.cursor,
         options: this.filteredOptions,

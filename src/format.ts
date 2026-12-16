@@ -1,12 +1,14 @@
-const rtf = new Intl.RelativeTimeFormat("en", { numeric: "always" });
+import { getLang, t } from "./i18n.js";
+
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60],
 ];
 
 export function ago(d: Date, now = Date.now()): string {
   const sec = Math.round((d.getTime() - now) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(getLang(), { numeric: "always" });
   for (const [unit, s] of UNITS) if (Math.abs(sec) >= s) return rtf.format(Math.trunc(sec / s), unit);
-  return "just now";
+  return t("time.justNow");
 }
 
 export function size(bytes: number): string {

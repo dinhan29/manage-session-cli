@@ -83,6 +83,23 @@ Chi tiết hai cách và điểm khác nhau: [delete-and-backup.md](delete-and-b
 
 Mỗi lần chạy lệnh, nếu có backup quá 30 ngày thì hỏi `[y/N]` có xoá không (xem `delete-and-backup.md`).
 
+## 5. `msc language [lang]`: ngôn ngữ hiển thị
+
+Hỗ trợ `en` (mặc định) và `vi`. Mọi chữ do `msc` in ra (mô tả lệnh, prompt, thông báo, "2 hours ago"/"2 giờ trước") theo ngôn ngữ này. Không dịch: tiêu đề session, đường dẫn, lỗi gốc của hệ điều hành.
+
+| Lệnh | Việc |
+|---|---|
+| `msc language vi` | Đặt luôn và lưu (dùng được trong script). Mã sai thì báo lỗi, exit code 1 |
+| `msc language` | Có terminal: hiện menu chọn. Không có terminal: in ngôn ngữ hiện tại |
+
+**Cách chọn ngôn ngữ, theo thứ tự:** biến `MSC_LANG` → `language` trong `~/.msc/config.json` → hỏi một lần (xem dưới) → `en`.
+
+**Lần chạy đầu** = lần đầu chạy `msc` có terminal mà chưa có config (không phải lúc `npm install`). Hiện menu `English / Tiếng Việt`, lưu lựa chọn. Esc = dùng `en` lần này, không lưu, lần sau hỏi lại. Không hỏi khi: không có terminal (script không được treo), `--help`, `--version`, `msc language`.
+
+`MSC_LANG` thắng config: nếu đã đặt biến này thì `msc language` vẫn lưu nhưng chưa có tác dụng. `MSC_CONFIG_DIR` đổi thư mục config (dùng cho test).
+
+**Chưa dịch:** thông báo lỗi cú pháp và nhãn `(default: ...)` do commander tự sinh. Xác nhận xoá vẫn là `[y/N]` ở cả hai ngôn ngữ.
+
 ## `msc --help` và `msc --version`
 
 | Lệnh | Việc |

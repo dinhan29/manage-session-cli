@@ -1,11 +1,12 @@
 import { readdir, stat } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
+import { t } from "./i18n.js";
 
 // Chặn mọi đường dẫn nằm ngoài root (kể cả bằng ../).
 export function assertInside(root: string, path: string): void {
   const rel = relative(resolve(root), resolve(path));
   if (rel === "" || rel === ".." || rel.startsWith(".." + sep) || resolve(rel) === rel) {
-    throw new Error(`Đường dẫn nằm ngoài thư mục gốc, từ chối: ${path}`);
+    throw new Error(t("fs.outside", { path }));
   }
 }
 

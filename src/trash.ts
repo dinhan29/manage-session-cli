@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/pro
 import { homedir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { assertInside, pathSize } from "./fsutil.js";
+import { t } from "./i18n.js";
 import type { DeletePlan } from "./types.js";
 
 export const KEEP_DAYS = 30;
@@ -108,7 +109,7 @@ export async function removeEntries(entries: TrashEntry[], trash = trashRoot()):
 
 // Đưa session về chỗ cũ. Kiểm tra hết trước, có file trùng thì từ chối và không di chuyển gì.
 export async function restoreEntry(e: TrashEntry, expectedRoot: string): Promise<void> {
-  if (resolve(e.root) !== resolve(expectedRoot)) throw new Error(`Backup thuộc thư mục gốc khác (${e.root}), từ chối.`);
+  if (resolve(e.root) !== resolve(expectedRoot)) throw new Error(t("backup.otherRoot", { root: e.root }));
   const files = join(e.dir, "files");
   const moves = e.items.map((rel) => {
     const src = join(files, rel);
@@ -117,7 +118,7 @@ export async function restoreEntry(e: TrashEntry, expectedRoot: string): Promise
     assertInside(expectedRoot, dest);
     return { src, dest };
   });
-  for (const m of moves) if (await pathSize(m.dest) !== null) throw new Error(`Đã có sẵn, không ghi đè: ${m.dest}`);
+  for (const m of moves) if (await pathSize(m.dest) !== null) throw new Error(t("backup.exists", { path: m.dest }));
   for (const m of moves) if (await pathSize(m.src) !== null) await move(m.src, m.dest);
   await rm(e.dir, { recursive: true, force: true });
 }

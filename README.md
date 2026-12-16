@@ -44,6 +44,7 @@ msc sessions [project]  # 2. chọn các session muốn xoá (có ô chọn [ ])
                         # 3. chọn cách xoá: vào backup (khôi phục được) hoặc xoá vĩnh viễn
 msc trash               # xem các session đã xoá vào backup
 msc restore <id>        # khôi phục
+msc language [en|vi]    # đổi ngôn ngữ hiển thị (mặc định en, hỏi ở lần chạy đầu)
 ```
 
 Gõ `msc` không tham số = đi hết các bước trên bằng giao diện chọn.

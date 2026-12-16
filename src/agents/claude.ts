@@ -1,6 +1,7 @@
 import { open, readdir, readFile, stat } from "node:fs/promises";
 import { assertInside, pathSize } from "../fsutil.js";
 import { homedir } from "node:os";
+import { t } from "../i18n.js";
 import { join } from "node:path";
 import type { AgentAdapter, DeletePlan, PlanItem, Project, Session } from "../types.js";
 
@@ -66,7 +67,7 @@ export function parseTranscript(raw: string): Parsed {
   return {
     cwd,
     gitBranch,
-    title: customTitle || aiTitle || oneLine(firstPrompt) || oneLine(firstCommand) || "(không có tiêu đề)",
+    title: customTitle || aiTitle || oneLine(firstPrompt) || oneLine(firstCommand) || t("session.noTitle"),
     hidden: firstPrompt.startsWith("/loop"), // Claude không hiện session /loop trong picker
   };
 }
@@ -189,7 +190,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
   }
 
   async function planDelete(id: string): Promise<DeletePlan> {
-    if (!UUID.test(id)) throw new Error(`Session id không hợp lệ: ${id}`);
+    if (!UUID.test(id)) throw new Error(t("agent.invalidId", { id }));
     let projectId = "";
     try {
       for (const p of await readdir(projectsDir)) {
@@ -201,9 +202,9 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     } catch {
       /* chưa có thư mục projects */
     }
-    if (!projectId) throw new Error(`Không tìm thấy session: ${id}`);
+    if (!projectId) throw new Error(t("agent.notFound", { id }));
     const loaded = await loadSession(projectId, `${id}.jsonl`, await liveSessionIds(root));
-    if (!loaded) throw new Error(`Không đọc được session: ${id}`);
+    if (!loaded) throw new Error(t("agent.unreadable", { id }));
 
     // Theo docs/claude-storage.md. Mục nào không tồn tại thì bỏ qua.
     const pdir = join(projectsDir, projectId);

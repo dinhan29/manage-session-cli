@@ -53,8 +53,8 @@ describe("backup / xoá vĩnh viễn", () => {
     const { root, trash, adapter } = setup();
     const plan = await adapter.planDelete(A);
     plan.items.push({ path: join(root, "..", "evil"), size: 0 });
-    await expect(moveToTrash(plan, "claude", trash)).rejects.toThrow(/ngoài/);
-    await expect(deletePermanently(plan)).rejects.toThrow(/ngoài/);
+    await expect(moveToTrash(plan, "claude", trash)).rejects.toThrow(/outside the root/);
+    await expect(deletePermanently(plan)).rejects.toThrow(/outside the root/);
   });
 });
 
@@ -78,7 +78,7 @@ describe("trash / restore", () => {
     await moveToTrash(await adapter.planDelete(A), "claude", trash);
     wf(join(dir, `${A}.jsonl`), "mới");
     const [e] = await listTrash(trash);
-    await expect(restoreEntry(e, root)).rejects.toThrow(/Đã có sẵn/);
+    await expect(restoreEntry(e, root)).rejects.toThrow(/Already exists/);
     expect(readFileSync(join(dir, `${A}.jsonl`), "utf8")).toBe("mới");
     expect(existsSync(e.dir)).toBe(true);
   });
@@ -87,7 +87,7 @@ describe("trash / restore", () => {
     const { trash, adapter } = setup();
     await moveToTrash(await adapter.planDelete(A), "claude", trash);
     const [e] = await listTrash(trash);
-    await expect(restoreEntry(e, "/somewhere/else")).rejects.toThrow(/gốc khác/);
+    await expect(restoreEntry(e, "/somewhere/else")).rejects.toThrow(/different root/);
   });
 
   it("hết hạn: chỉ mục quá 30 ngày; thư mục không có manifest bị bỏ qua", async () => {

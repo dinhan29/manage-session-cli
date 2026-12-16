@@ -1,5 +1,6 @@
 import { confirm, isCancel } from "@clack/prompts";
 import { ago, size } from "./format.js";
+import { t } from "./i18n.js";
 import { promptIo } from "./prompt-io.js";
 import { KEEP_DAYS, isExpired, listTrash, removeEntries, restoreEntry } from "./trash.js";
 import type { AgentAdapter } from "./types.js";
@@ -15,51 +16,51 @@ export async function offerCleanExpired(): Promise<void> {
     const bytes = expired.reduce((n, e) => n + e.size, 0);
     const yes = await confirm({
       ...promptIo(),
-      message: `Có ${expired.length} session trong backup đã quá ${KEEP_DAYS} ngày (${size(bytes)}). Xoá vĩnh viễn?`,
+      message: t("backup.expiredAsk", { n: expired.length, days: KEEP_DAYS, size: size(bytes) }),
       initialValue: false,
     });
     if (isCancel(yes) || !yes) return;
     await removeEntries(expired);
-    console.log(`Đã xoá ${expired.length} backup quá hạn.\n`);
+    console.log(t("backup.expiredDone", { n: expired.length }) + "\n");
   } catch (e) {
-    console.error(`Không dọn được backup quá hạn: ${(e as Error).message}`);
+    console.error(t("backup.expiredFail", { msg: (e as Error).message }));
   }
 }
 
 export async function runTrash(opts: { empty?: boolean; yes?: boolean }): Promise<boolean> {
   const entries = await listTrash();
   if (entries.length === 0) {
-    console.log("Backup trống.");
+    console.log(t("backup.empty"));
     return true;
   }
   for (const e of entries) {
     const left = Math.ceil((e.expiresAt.getTime() - Date.now()) / DAY);
-    const status = isExpired(e) ? "đã hết hạn" : `còn ${left} ngày`;
-    console.log(`${e.id}  ${e.title.slice(0, 40).padEnd(40)} xoá ${ago(e.deletedAt).padEnd(14)} ${status.padEnd(12)} ${size(e.size).padStart(8)}`);
+    const status = isExpired(e) ? t("backup.expired") : t("backup.daysLeft", { n: left });
+    console.log(`${e.id}  ${e.title.slice(0, 40).padEnd(40)} ${t("backup.deleted", { ago: ago(e.deletedAt) }).padEnd(18)} ${status.padEnd(14)} ${size(e.size).padStart(8)}`);
   }
   if (!opts.empty) return true;
   if (!opts.yes) {
     if (!process.stdin.isTTY) {
-      console.error("Không có terminal để hỏi xác nhận. Thêm --yes nếu chắc chắn.");
+      console.error(t("common.noTty"));
       return false;
     }
-    const sure = await confirm({ ...promptIo(), message: `Xoá VĨNH VIỄN toàn bộ ${entries.length} backup? Không thể hoàn tác.`, initialValue: false });
+    const sure = await confirm({ ...promptIo(), message: t("backup.confirmEmpty", { n: entries.length }), initialValue: false });
     if (isCancel(sure) || !sure) return true;
   }
   await removeEntries(entries);
-  console.log(`Đã xoá ${entries.length} backup.`);
+  console.log(t("backup.emptied", { n: entries.length }));
   return true;
 }
 
 export async function runRestore(agent: AgentAdapter, id: string): Promise<boolean> {
   const entry = (await listTrash()).find((e) => e.id === id && e.agent === agent.name); // mới nhất trước
   if (!entry) {
-    console.error(`${id}: không có trong backup. Chạy "msc trash" để xem.`);
+    console.error(t("backup.notFound", { id }));
     return false;
   }
   try {
     await restoreEntry(entry, agent.root);
-    console.log(`Đã khôi phục: ${id} ("${entry.title}")`);
+    console.log(t("backup.restored", { id, title: entry.title }));
     return true;
   } catch (e) {
     console.error(`${id}: ${(e as Error).message}`);

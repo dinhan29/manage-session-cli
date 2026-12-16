@@ -74,8 +74,8 @@ describe("planDelete", () => {
   });
 
   it("từ chối id sai hoặc đường dẫn thoát khỏi root", async () => {
-    await expect(a.planDelete("../../etc/passwd")).rejects.toThrow(/không hợp lệ/);
-    await expect(a.planDelete("99999999-9999-9999-9999-999999999999")).rejects.toThrow(/Không tìm thấy/);
+    await expect(a.planDelete("../../etc/passwd")).rejects.toThrow(/Invalid session id/);
+    await expect(a.planDelete("99999999-9999-9999-9999-999999999999")).rejects.toThrow(/Session not found/);
   });
 
   it("running: theo registry sessions/<pid>.json + pid còn sống", async () => {
