@@ -206,7 +206,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     const loaded = await loadSession(projectId, `${id}.jsonl`, await liveSessionIds(root));
     if (!loaded) throw new Error(t("agent.unreadable", { id }));
 
-    // Theo docs/claude-storage.md. Mục nào không tồn tại thì bỏ qua.
+    // Theo docs/vn/claude-storage.md. Mục nào không tồn tại thì bỏ qua.
     const pdir = join(projectsDir, projectId);
     const candidates = [
       join(pdir, `${id}.jsonl`),

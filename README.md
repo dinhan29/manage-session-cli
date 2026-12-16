@@ -1,62 +1,66 @@
 # manage-session-cli (`msc`)
 
-CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code**; thiết kế sẵn để thêm agent khác.
+> **English** · [Tiếng Việt](README.vi.md)
 
-> Trạng thái: **bản đầu, đang dùng thử.** Chưa publish lên npm.
+A CLI to view and delete sessions of AI coding agents. Currently supports **Claude Code**; designed so other agents can be added.
 
-## Vì sao cần
+> Status: **early version, in trial use.** Not published to npm yet.
 
-`claude --resume` chỉ liệt kê session, không có phím xoá. Claude có `claude purge` nhưng nó xoá **cả project**, không xoá **từng session**.
+## Why
 
-## Yêu cầu
+`claude --resume` only lists sessions; it has no key to delete one. Claude has `claude purge`, but it deletes a **whole project**, not a **single session**.
 
-Node.js **22.12 trở lên** (kiểm tra bằng `node -v`).
+## Requirements
 
-## Cài đặt (sau khi clone)
+Node.js **22.12 or newer** (check with `node -v`).
+
+## Install (after cloning)
 
 ```bash
-git clone <url-repo> && cd manage-session-cli
+git clone <repo-url> && cd manage-session-cli
 npm install
-npm run build      # biên dịch ra dist/
-npm link           # tạo lệnh msc toàn cục (gỡ: npm unlink -g manage-session-cli)
+npm run build      # compile to dist/
+npm link           # create the global msc command (undo: npm unlink -g manage-session-cli)
 ```
 
-Không muốn cài toàn cục thì chạy trực tiếp từ mã nguồn: `npm run dev -- <lệnh>`, ví dụ `npm run dev -- projects`.
+To skip the global install, run straight from source: `npm run dev -- <command>`, e.g. `npm run dev -- projects`.
 
-Các lệnh khác: `npm test` (chạy test), `npm run typecheck` (kiểm tra kiểu).
+Other commands: `npm test` (run tests), `npm run typecheck` (type check).
 
-## Thử an toàn trước khi dùng dữ liệu thật
+## Try it safely first
 
-`msc` làm việc trên `~/.claude/` thật. Để thử trên dữ liệu giả, trỏ nó sang thư mục khác (chỉ có tác dụng trong terminal đó):
+`msc` works on the real `~/.claude/`. To try it on fake data, point it elsewhere (only affects that terminal):
 
 ```bash
-export CLAUDE_CONFIG_DIR=/tmp/msc-demo/claude   # nơi tìm session
-export MSC_TRASH_DIR=/tmp/msc-demo/trash        # nơi để backup
+export CLAUDE_CONFIG_DIR=/tmp/msc-demo/claude   # where sessions are looked up
+export MSC_TRASH_DIR=/tmp/msc-demo/trash        # where backups go
 ```
 
-Thư mục này phải tự tạo, với cấu trúc `projects/<tên>/<uuid>.jsonl`. Bỏ biến bằng `unset CLAUDE_CONFIG_DIR MSC_TRASH_DIR`.
+Create this folder yourself, with the layout `projects/<name>/<uuid>.jsonl`. Remove the variables with `unset CLAUDE_CONFIG_DIR MSC_TRASH_DIR`.
 
-## Cách dùng
+## Usage
 
 ```
-msc projects            # 1. chọn project
-msc sessions [project]  # 2. chọn các session muốn xoá (có ô chọn [ ])
-                        # 3. chọn cách xoá: vào backup (khôi phục được) hoặc xoá vĩnh viễn
-msc trash               # xem các session đã xoá vào backup
-msc restore <id>        # khôi phục
-msc language [en|vi]    # đổi ngôn ngữ hiển thị (mặc định en, hỏi ở lần chạy đầu)
+msc projects            # 1. pick a project
+msc sessions [project]  # 2. pick the sessions to delete (checkboxes [ ])
+                        # 3. choose how: move to backup (restorable) or delete permanently
+msc trash               # list sessions moved to backup
+msc restore <id>        # restore one
+msc language [en|vi]    # change display language (default en, asked on first run)
 ```
 
-Gõ `msc` không tham số = đi hết các bước trên bằng giao diện chọn.
+Running `msc` with no arguments walks through all the steps above with an interactive UI.
 
-`msc --help` xem danh sách lệnh, `msc --version` xem phiên bản.
+`msc --help` lists the commands, `msc --version` prints the version.
 
-## Tài liệu
+## Documentation
 
-| File | Nội dung |
+| File | Content |
 |---|---|
-| [docs/commands.md](docs/commands.md) | Các lệnh, màn hình, nguồn dữ liệu |
-| [docs/delete-and-backup.md](docs/delete-and-backup.md) | Hai cách xoá và cách backup hoạt động |
-| [docs/claude-storage.md](docs/claude-storage.md) | Claude lưu session ở đâu |
-| [docs/architecture.md](docs/architecture.md) | Cấu trúc code, an toàn, tình trạng, việc mở rộng |
-| [docs/publish.md](docs/publish.md) | Việc cần làm khi muốn publish lên npm (chưa làm) |
+| [docs/eng/commands.md](docs/eng/commands.md) | Commands, screens, data sources |
+| [docs/eng/delete-and-backup.md](docs/eng/delete-and-backup.md) | The two ways to delete and how backup works |
+| [docs/eng/claude-storage.md](docs/eng/claude-storage.md) | Where Claude stores sessions |
+| [docs/eng/architecture.md](docs/eng/architecture.md) | Code layout, safety, status, extending |
+| [docs/eng/publish.md](docs/eng/publish.md) | What to do before publishing to npm (not done yet) |
+
+Vietnamese originals: [docs/vn/](docs/vn/).

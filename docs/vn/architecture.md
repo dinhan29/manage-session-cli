@@ -77,7 +77,7 @@ Không dùng thư viện. Mọi chữ hiển thị đi qua `t("key", { tham số
 ### Thêm một agent mới (ví dụ Codex)
 1. Viết `src/agents/<agent>.ts` theo interface `AgentAdapter` (`listProjects`, `listSessions`, `planDelete`, `root`).
 2. Đăng ký trong `src/agents/index.ts`.
-3. Viết `docs/<agent>-storage.md` (session lưu ở đâu, xoá gì) giống `claude-storage.md`.
+3. Viết `docs/vn/<agent>-storage.md và docs/eng/<agent>-storage.md` (session lưu ở đâu, xoá gì) giống `claude-storage.md`.
 4. Thêm test trên thư mục giả như `test/claude.test.ts`.
 5. Dùng bằng `msc --agent <tên>`.
 

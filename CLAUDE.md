@@ -1,12 +1,12 @@
 # manage-session-cli
 
 CLI quản lý session của AI agent (hiện: Claude Code). Đọc `README.md` rồi `docs/` trước khi code:
-- `docs/commands.md`: lệnh và nguồn dữ liệu
-- `docs/claude-storage.md`: đường dẫn và quy tắc xoá của Claude
-- `docs/delete-and-backup.md`: hai cách xoá, backup
-- `docs/architecture.md`: cấu trúc, an toàn, lộ trình
+- `docs/vn/commands.md`: lệnh và nguồn dữ liệu
+- `docs/vn/claude-storage.md`: đường dẫn và quy tắc xoá của Claude
+- `docs/vn/delete-and-backup.md`: hai cách xoá, backup
+- `docs/vn/architecture.md`: cấu trúc, an toàn, lộ trình
 
-Khi đổi hành vi, cập nhật tài liệu tương ứng trong `docs/` cùng lúc.
+Khi đổi hành vi, cập nhật tài liệu tương ứng trong `docs/vn/` (gốc) và `docs/eng/` (bản dịch) cùng lúc. `README.md` là tiếng Anh, `README.vi.md` là tiếng Việt.
 
 ## Quy ước
 
