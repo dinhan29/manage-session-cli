@@ -52,7 +52,7 @@ export async function pickAndDelete(agent: AgentAdapter, project: Project): Prom
         ...sessions.map((s) => ({
           value: s.id,
           // Mục bị khoá (đang chạy) được gạch ngang cả label; "\x1b[29m" ngay sau tên tắt gạch, nên chỉ gạch tên.
-          label: `${s.title}${s.running ? "\x1b[29m" : ""}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? t("state.running") : ""].filter(Boolean).join(" · ")}\n`,
+          label: `${s.title}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? t("state.running") : ""].filter(Boolean).join(" · ")}\n`,
           disabled: s.running, // không cho chọn session đang chạy
         })),
       ],

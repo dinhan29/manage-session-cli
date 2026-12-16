@@ -52,7 +52,7 @@ export function pickMany(opts: {
         maxItems: opts.maxItems,
         rowPadding: top.length + foot.length,
         style: (o: PickOption, active: boolean) => {
-          if (o.disabled) return `${styleText("gray", S_CHECKBOX_INACTIVE)} ${styleText(["strikethrough", "gray"], o.label)}`;
+          if (o.disabled) return `${styleText("gray", S_CHECKBOX_INACTIVE)} ${o.label.split("\n").map((l, i) => styleText(i === 0 ? ["strikethrough", "gray"] : "gray", l)).join("\n")}`;
           const box = this.selectedValues.includes(o.value) ? styleText("green", S_CHECKBOX_SELECTED) : styleText("dim", S_CHECKBOX_INACTIVE);
           return active ? `${box} ${o.label}` : `${box} ${styleText("dim", o.label)}`;
         },
