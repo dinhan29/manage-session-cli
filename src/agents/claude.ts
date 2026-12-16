@@ -7,7 +7,7 @@ import type { AgentAdapter, DeletePlan, PlanItem, Project, Session } from "../ty
 
 const UUID_JSONL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jsonl$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const RUNNING_MS = 5 * 60 * 1000; // chỉ dùng khi không có <root>/sessions (bản Claude cũ)
+const RUNNING_MS = 5 * 60 * 1000; // only used when <root>/sessions is absent (old Claude versions)
 
 export const claudeRoot = () => process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
 
@@ -18,7 +18,7 @@ interface Parsed {
   hidden: boolean;
 }
 
-// Nội dung dòng "user" có thể là chuỗi hoặc mảng block.
+// The content of a "user" line may be a string or an array of blocks.
 function textOf(content: unknown): string {
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
@@ -27,13 +27,13 @@ function textOf(content: unknown): string {
   return "";
 }
 
-// Lệnh slash được lưu dạng <command-name>/x</command-name>...<command-args>y</command-args>.
-// `claude --resume` chỉ hiện tên lệnh (ví dụ "/clear"), không hiện tham số.
+// A slash command is stored as <command-name>/x</command-name>...<command-args>y</command-args>.
+// `claude --resume` shows only the command name (e.g. "/clear"), not the arguments.
 function commandOf(text: string): string {
   return /<command-name>\s*([^<]*?)\s*<\/command-name>/.exec(text)?.[1] ?? "";
 }
 
-// shortcut: đọc cả file vào bộ nhớ; nâng cấp lên đọc từng dòng nếu gặp file hàng trăm MB.
+// shortcut: reads the whole file into memory; switch to line-by-line reading if files reach hundreds of MB.
 export function parseTranscript(raw: string): Parsed {
   let cwd = "";
   let gitBranch = "";
@@ -43,7 +43,7 @@ export function parseTranscript(raw: string): Parsed {
   let firstCommand = "";
   for (const line of raw.split("\n")) {
     if (!line) continue;
-    // lọc rẻ trước khi JSON.parse
+    // cheap filter before JSON.parse
     const isUser = line.includes('"type":"user"');
     const isTitle = line.includes('-title"');
     if (!isUser && !isTitle && cwd) continue;
@@ -51,7 +51,7 @@ export function parseTranscript(raw: string): Parsed {
     try {
       d = JSON.parse(line);
     } catch {
-      continue; // dòng hỏng thì bỏ qua
+      continue; // skip corrupt lines
     }
     if (!cwd && typeof d.cwd === "string") cwd = d.cwd;
     if (!gitBranch && typeof d.gitBranch === "string") gitBranch = d.gitBranch;
@@ -59,7 +59,7 @@ export function parseTranscript(raw: string): Parsed {
     if (d.type === "ai-title" && typeof d.aiTitle === "string") aiTitle = d.aiTitle;
     if (d.type === "user" && !firstPrompt && !d.isMeta) {
       const t = textOf(d.message?.content).trim();
-      if (t && !t.startsWith("<")) firstPrompt = t; // bỏ /clear, caveat... (bắt đầu bằng thẻ)
+      if (t && !t.startsWith("<")) firstPrompt = t; // skip /clear, caveat... (they start with a tag)
       else if (!firstCommand) firstCommand = commandOf(t);
     }
   }
@@ -68,39 +68,39 @@ export function parseTranscript(raw: string): Parsed {
     cwd,
     gitBranch,
     title: customTitle || aiTitle || oneLine(firstPrompt) || oneLine(firstCommand) || t("session.noTitle"),
-    hidden: firstPrompt.startsWith("/loop"), // Claude không hiện session /loop trong picker
+    hidden: firstPrompt.startsWith("/loop"), // Claude does not show /loop sessions in its picker
   };
 }
 
 const HEAD_BYTES = 256 * 1024;
 
-// cwd nằm ở những dòng đầu; chỉ đọc phần đầu file thay vì cả file (có thể hàng chục MB).
+// cwd is on the first lines; read only the head of the file instead of all of it (can be tens of MB).
 async function readCwd(file: string): Promise<string> {
   const fh = await open(file, "r");
   try {
     const buf = Buffer.alloc(HEAD_BYTES);
     const { bytesRead } = await fh.read(buf, 0, HEAD_BYTES, 0);
     const lines = buf.toString("utf8", 0, bytesRead).split("\n");
-    if (bytesRead === HEAD_BYTES) lines.pop(); // dòng cuối có thể bị cắt dở
+    if (bytesRead === HEAD_BYTES) lines.pop(); // the last line may be cut off
     for (const line of lines) {
       if (!line.includes('"cwd"')) continue;
       try {
         const d = JSON.parse(line);
         if (typeof d.cwd === "string") return d.cwd;
       } catch {
-        /* dòng hỏng thì bỏ qua */
+        /* skip corrupt lines */
       }
     }
     if (bytesRead < HEAD_BYTES) return "";
   } finally {
     await fh.close();
   }
-  return parseTranscript(await readFile(file, "utf8")).cwd; // hiếm: cwd nằm sau 256KB
+  return parseTranscript(await readFile(file, "utf8")).cwd; // rare: cwd is after the first 256KB
 }
 
-// Session đang chạy theo registry của Claude: <root>/sessions/<pid>.json có sessionId + pid còn sống.
-// Trả null nếu không có thư mục sessions (bản cũ) -> dùng mtime.
-// shortcut: không so procStart nên pid bị tái dùng sau khi crash có thể báo nhầm "đang chạy" (an toàn, chỉ khoá thừa).
+// Running sessions per Claude's registry: <root>/sessions/<pid>.json with a sessionId + a live pid.
+// Returns null if there is no sessions folder (old version) -> fall back to mtime.
+// shortcut: procStart is not compared, so a pid reused after a crash may be wrongly reported as "running" (safe, only an extra lock).
 async function liveSessionIds(root: string): Promise<Set<string> | null> {
   let files: string[];
   try {
@@ -114,19 +114,19 @@ async function liveSessionIds(root: string): Promise<Set<string> | null> {
       const { pid, sessionId } = JSON.parse(await readFile(join(root, "sessions", f), "utf8"));
       if (typeof sessionId !== "string" || !Number.isInteger(pid)) continue;
       try {
-        process.kill(pid, 0); // tín hiệu 0 = chỉ kiểm tra tiến trình tồn tại
+        process.kill(pid, 0); // signal 0 = only check that the process exists
       } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== "EPERM") continue; // ESRCH = đã chết
+        if ((e as NodeJS.ErrnoException).code !== "EPERM") continue; // ESRCH = already dead
       }
       live.add(sessionId);
     } catch {
-      /* file hỏng thì bỏ qua */
+      /* skip corrupt files */
     }
   }
   return live;
 }
 
-// Chạy song song tối đa `limit` tác vụ, giữ nguyên thứ tự kết quả.
+// Run up to `limit` tasks in parallel, keeping the result order.
 async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
   let next = 0;
@@ -153,7 +153,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     }
   }
 
-  // Cache theo (mtime, size): quay lại danh sách không phải parse lại file không đổi.
+  // Cache by (mtime, size): going back to the list does not re-parse unchanged files.
   const cache = new Map<string, { key: string; p: Parsed }>();
 
   async function loadSession(projectId: string, f: string, live: Set<string> | null): Promise<{ session: Session; cwd: string; hidden: boolean } | null> {
@@ -173,12 +173,12 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
         title: p.title,
         gitBranch: p.gitBranch,
         modified: st.mtime,
-        size: st.size, // shortcut: chưa cộng thư mục phụ <id>/
+        size: st.size, // shortcut: the side folder <id>/ is not added yet
         running: live ? live.has(f.slice(0, -".jsonl".length)) : Date.now() - st.mtimeMs < RUNNING_MS,
       };
       return { session, cwd: p.cwd, hidden: p.hidden };
     } catch {
-      return null; // file đọc lỗi thì bỏ qua
+      return null; // skip files that fail to read
     }
   }
 
@@ -200,13 +200,13 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
         }
       }
     } catch {
-      /* chưa có thư mục projects */
+      /* no projects folder yet */
     }
     if (!projectId) throw new Error(t("agent.notFound", { id }));
     const loaded = await loadSession(projectId, `${id}.jsonl`, await liveSessionIds(root));
     if (!loaded) throw new Error(t("agent.unreadable", { id }));
 
-    // Theo docs/vn/claude-storage.md. Mục nào không tồn tại thì bỏ qua.
+    // Per docs/eng/claude-storage.md. Items that do not exist are skipped.
     const pdir = join(projectsDir, projectId);
     const candidates = [
       join(pdir, `${id}.jsonl`),
@@ -239,7 +239,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
     }
     const results = await mapLimit(dirs, CONCURRENCY, async (id): Promise<Project | null> => {
       const files = await sessionFiles(id);
-      if (files.length === 0) return null; // ví dụ thư mục chỉ có memory/
+      if (files.length === 0) return null; // e.g. a folder that only has memory/
       let size = 0;
       let modified = new Date(0);
       let path = "";

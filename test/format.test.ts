@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { size } from "../src/format.js";
 
 describe("size", () => {
-  it("định dạng giống claude --resume", () => {
+  it("formats like claude --resume", () => {
     expect(size(500)).toBe("500B");
     expect(size(3.7 * 1024)).toBe("3.7KB");
     expect(size(667.5 * 1024)).toBe("667.5KB");

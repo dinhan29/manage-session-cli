@@ -21,7 +21,7 @@ function show(plan: DeletePlan): void {
   console.log("  " + t("delete.total", { n: plan.items.length, size: size(total(plan)) }));
 }
 
-// Trả về true nếu thành công hoặc người dùng huỷ; false nếu có lỗi (để đặt exit code).
+// Returns true on success or user cancel; false on error (used to set the exit code).
 export async function runDelete(agent: AgentAdapter, ids: string[], opts: DeleteOpts): Promise<boolean> {
   let ok = true;
   const plans: DeletePlan[] = [];

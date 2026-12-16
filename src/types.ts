@@ -1,9 +1,9 @@
 export interface Project {
-  id: string; // tên thư mục trong <root>/projects/
-  path: string; // đường dẫn thật (từ cwd trong .jsonl); rỗng nếu không đọc được
+  id: string; // folder name under <root>/projects/
+  path: string; // real path (from cwd in the .jsonl); empty if unreadable
   sessionCount: number;
   size: number; // bytes
-  modified: Date; // mtime mới nhất
+  modified: Date; // latest mtime
 }
 
 export interface Session {
@@ -17,7 +17,7 @@ export interface Session {
 }
 
 export interface PlanItem {
-  path: string; // đường dẫn tuyệt đối, đã kiểm tra nằm dưới root
+  path: string; // absolute path, checked to be under root
   size: number;
 }
 
@@ -25,13 +25,13 @@ export interface DeletePlan {
   root: string;
   session: Session;
   projectPath: string;
-  items: PlanItem[]; // chỉ gồm mục tồn tại
+  items: PlanItem[]; // only items that exist
 }
 
 export interface AgentAdapter {
   name: string;
-  root: string; // thư mục gốc dữ liệu của agent
+  root: string; // the agent's data root folder
   listProjects(): Promise<Project[]>;
   listSessions(projectId: string): Promise<Session[]>;
-  planDelete(sessionId: string): Promise<DeletePlan>; // throw nếu id sai / không tìm thấy
+  planDelete(sessionId: string): Promise<DeletePlan>; // throws if the id is invalid / not found
 }

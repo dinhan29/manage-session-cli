@@ -57,7 +57,7 @@ Why these: the most popular in their group (by npm downloads), and `@clack/promp
 
 ## Language (i18n)
 
-No library. All displayed text goes through `t("key", { params })`; strings live in `src/locales/`. New text = add the key to both `en.ts` and `vi.ts` (a missing key in `vi.ts` is a typecheck error). Plurals are written `"one|many"`, chosen by the `n` parameter. Do not call `t()` at module level (the language is not chosen yet at import time); `index.ts` calls `initLang()` before building the commands. Adding a language = add a file `locales/<code>.ts` and one line in `LANGS` (`i18n.ts`). Code comments are in Vietnamese. Docs live in `docs/vn/` (original, Vietnamese) and `docs/eng/` (English translation).
+No library. All displayed text goes through `t("key", { params })`; strings live in `src/locales/`. New text = add the key to both `en.ts` and `vi.ts` (a missing key in `vi.ts` is a typecheck error). Plurals are written `"one|many"`, chosen by the `n` parameter. Do not call `t()` at module level (the language is not chosen yet at import time); `index.ts` calls `initLang()` before building the commands. Adding a language = add a file `locales/<code>.ts` and one line in `LANGS` (`i18n.ts`). Code comments are in English. Docs live in `docs/vn/` (original, Vietnamese) and `docs/eng/` (English translation).
 
 ## Status
 

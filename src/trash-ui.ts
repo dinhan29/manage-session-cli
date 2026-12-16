@@ -22,7 +22,7 @@ function groupByProject(entries: TrashEntry[]): Group[] {
     const key = e.projectPath || unknown();
     map.set(key, [...(map.get(key) ?? []), e]);
   }
-  return [...map].map(([path, list]) => ({ path, entries: list })); // entries đã sắp mới nhất trước
+  return [...map].map(([path, list]) => ({ path, entries: list })); // entries are already sorted newest first
 }
 
 const left = (e: TrashEntry) => (isExpired(e) ? t("backup.expired") : t("backup.daysLeft", { n: Math.ceil((e.expiresAt.getTime() - Date.now()) / DAY) }));
@@ -50,7 +50,7 @@ async function pickGroup(agent: AgentAdapter): Promise<Group | undefined> {
   return groups.find((g) => g.path === choice);
 }
 
-// Bước hành động cho các backup đã chọn. Trả về false nếu có lỗi.
+// Action step for the selected backups. Returns false on error.
 async function act(agent: AgentAdapter, chosen: TrashEntry[]): Promise<boolean> {
   const action = await select({
     ...promptIo(),
@@ -83,7 +83,7 @@ async function act(agent: AgentAdapter, chosen: TrashEntry[]): Promise<boolean> 
   return ok;
 }
 
-// Danh sách backup của một project: gõ để lọc, Tab chọn, Enter -> khôi phục/xoá. Esc quay lại danh sách project.
+// Backup list of one project: type to filter, Tab to select, Enter -> restore/delete. Esc returns to the project list.
 async function pickInGroup(agent: AgentAdapter, path: string): Promise<boolean> {
   let ok = true;
   for (;;) {
@@ -95,7 +95,7 @@ async function pickInGroup(agent: AgentAdapter, path: string): Promise<boolean> 
       message: t("trash.backupsOf", { path }),
       maxItems: 12,
       allValue: ALL,
-      // Cùng kiểu danh sách session: tiêu đề một dòng, dòng dưới là thông tin.
+      // Same style as the session list: a one-line title, info on the line below.
       options: [
         { value: ALL, label: t("trash.all", { n: entries.length, size: total(entries) }) + "\n" },
         ...entries.map((e) => ({
@@ -111,7 +111,7 @@ async function pickInGroup(agent: AgentAdapter, path: string): Promise<boolean> 
   }
 }
 
-// msc trash: project -> backup -> khôi phục / xoá vĩnh viễn (chọn nhiều hoặc tất cả).
+// msc trash: project -> backup -> restore / delete permanently (multi-select or all).
 export async function runTrashInteractive(agent: AgentAdapter): Promise<boolean> {
   let ok = true;
   for (;;) {

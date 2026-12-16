@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe("t", () => {
-  it("số nhiều và tham số", () => {
+  it("plurals and parameters", () => {
     expect(t("count.sessions", { n: 1 })).toBe("1 session");
     expect(t("count.sessions", { n: 2 })).toBe("2 sessions");
     setLang("vi");
@@ -22,15 +22,15 @@ describe("t", () => {
 describe("initLang / runLanguage", () => {
   const dir = () => (process.env.MSC_CONFIG_DIR = mkdtempSync(join(tmpdir(), "msc-cfg-")));
 
-  it("không có config, không có terminal: EN và không ghi file", async () => {
+  it("no config, no terminal: EN and no file written", async () => {
     const d = dir();
     await initLang([]);
     expect(t("list.noProjects")).toBe("No projects.");
-    await expect(runLanguage()).resolves.toBe(true); // không có terminal: chỉ in ngôn ngữ hiện tại
+    await expect(runLanguage()).resolves.toBe(true); // no terminal: just print the current language
     expect(() => readFileSync(join(d, "config.json"))).toThrow();
   });
 
-  it("đọc config đã lưu; MSC_LANG thắng config", async () => {
+  it("reads saved config; MSC_LANG beats config", async () => {
     const d = dir();
     writeFileSync(join(d, "config.json"), JSON.stringify({ language: "vi" }));
     await initLang([]);
@@ -40,7 +40,7 @@ describe("initLang / runLanguage", () => {
     expect(t("list.noProjects")).toBe("No projects.");
   });
 
-  it("runLanguage(vi) lưu config; mã sai thì từ chối", async () => {
+  it("runLanguage(vi) saves config; a bad code is rejected", async () => {
     const d = dir();
     expect(await runLanguage("vi")).toBe(true);
     expect(JSON.parse(readFileSync(join(d, "config.json"), "utf8"))).toEqual({ language: "vi" });

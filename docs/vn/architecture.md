@@ -57,7 +57,7 @@ Lý do chọn: phổ biến nhất trong nhóm (theo lượt tải npm), và `@c
 
 ## Ngôn ngữ (i18n)
 
-Không dùng thư viện. Mọi chữ hiển thị đi qua `t("key", { tham số })`; chuỗi nằm trong `src/locales/`. Thêm chữ mới = thêm key vào `en.ts` và `vi.ts` (thiếu key ở `vi.ts` là lỗi typecheck). Số nhiều viết `"một|nhiều"`, chọn theo tham số `n`. Không gọi `t()` ở mức module (lúc import chưa chọn ngôn ngữ); `index.ts` gọi `initLang()` trước khi dựng lệnh. Thêm ngôn ngữ = thêm file `locales/<mã>.ts` và một dòng trong `LANGS` (`i18n.ts`). Comment trong code và tài liệu `docs/` vẫn là tiếng Việt.
+Không dùng thư viện. Mọi chữ hiển thị đi qua `t("key", { tham số })`; chuỗi nằm trong `src/locales/`. Thêm chữ mới = thêm key vào `en.ts` và `vi.ts` (thiếu key ở `vi.ts` là lỗi typecheck). Số nhiều viết `"một|nhiều"`, chọn theo tham số `n`. Không gọi `t()` ở mức module (lúc import chưa chọn ngôn ngữ); `index.ts` gọi `initLang()` trước khi dựng lệnh. Thêm ngôn ngữ = thêm file `locales/<mã>.ts` và một dòng trong `LANGS` (`i18n.ts`). Comment trong code viết bằng tiếng Anh; tài liệu `docs/vn/` là bản gốc tiếng Việt, `docs/eng/` là bản dịch.
 
 ## Tình trạng
 

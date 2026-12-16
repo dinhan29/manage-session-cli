@@ -14,32 +14,32 @@ async function readSaved(): Promise<Lang | undefined> {
     const { language } = JSON.parse(await readFile(configFile(), "utf8"));
     return isLang(language) ? language : undefined;
   } catch {
-    return undefined; // chưa có hoặc hỏng thì coi như chưa chọn
+    return undefined; // missing or corrupt counts as not chosen
   }
 }
 
 async function save(language: Lang): Promise<void> {
   await mkdir(configDir(), { recursive: true });
-  await writeFile(configFile(), JSON.stringify({ language }, null, 2)); // shortcut: ghi đè cả file, sửa khi có thêm cài đặt khác
+  await writeFile(configFile(), JSON.stringify({ language }, null, 2)); // shortcut: overwrites the whole file, change this when other settings are added
 }
 
 const pick = (message: string, initialValue: Lang) =>
   select({ ...promptIo(), message, initialValue, options: (Object.keys(LANGS) as Lang[]).map((l) => ({ value: l, label: LANGS[l] })) });
 
-// Thứ tự: MSC_LANG, file config, hỏi lần đầu (chỉ khi có terminal), mặc định EN.
-// Không hỏi khi --help / --version / `msc language`, hoặc không có terminal (script không được treo).
+// Order: MSC_LANG, config file, ask on first run (only with a terminal), default EN.
+// Do not ask for --help / --version / `msc language`, or without a terminal (scripts must not hang).
 export async function initLang(argv: string[]): Promise<void> {
   if (isLang(process.env.MSC_LANG)) return setLang(process.env.MSC_LANG);
   const saved = await readSaved();
   if (saved) return setLang(saved);
   if (!isTTY() || argv.some((a) => ["-h", "--help", "-V", "--version", "language"].includes(a))) return;
   const choice = await pick(t("language.firstRun"), "en");
-  if (isCancel(choice)) return; // dùng EN lần này, không lưu: lần sau hỏi lại
+  if (isCancel(choice)) return; // use EN this time, don't save: ask again next time
   setLang(choice);
   await save(choice);
 }
 
-// msc language [lang]: có tham số thì đặt luôn (dùng cho script); không có thì hỏi, hoặc chỉ in ngôn ngữ hiện tại nếu không có terminal.
+// msc language [lang]: with an argument, set it directly (for scripts); without, ask, or just print the current language when there is no terminal.
 export async function runLanguage(arg?: string): Promise<boolean> {
   let next: Lang;
   if (arg !== undefined) {

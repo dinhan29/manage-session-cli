@@ -21,27 +21,27 @@ const TAB = "\t";
 const DOWN = "\x1b[B";
 const ENTER = "\r";
 
-describe("pickMany: đồng bộ mục 'tất cả'", () => {
-  it("chọn 'tất cả' thì tick hết", async () => {
+describe("pickMany: 'all' row sync", () => {
+  it("selecting 'all' ticks everything", async () => {
     expect(new Set((await run([TAB, ENTER])) as string[])).toEqual(new Set(["ALL", "a", "b"]));
   });
-  it("tick đủ từng mục thì 'tất cả' tự tick", async () => {
+  it("ticking every item ticks 'all' itself", async () => {
     expect(new Set((await run([DOWN, TAB, DOWN, TAB, ENTER])) as string[])).toEqual(new Set(["ALL", "a", "b"]));
   });
-  it("bỏ một mục thì 'tất cả' mất tick", async () => {
+  it("unticking one item unticks 'all'", async () => {
     expect(new Set((await run([TAB, DOWN, TAB, ENTER])) as string[])).toEqual(new Set(["b"]));
   });
 });
 
-describe("pickMany: Enter khi chưa tick", () => {
-  it("không làm gì, vẫn ở màn hình đó; tick xong Enter mới trả kết quả", async () => {
+describe("pickMany: Enter with nothing ticked", () => {
+  it("does nothing and stays on the screen; only returns after ticking then Enter", async () => {
     expect(await run([ENTER, ENTER, DOWN, TAB, ENTER])).toEqual(["a"]);
   });
 });
 
-describe("pickMany: mục bị khoá", () => {
+describe("pickMany: locked items", () => {
   const locked = [options[0], options[1], { value: "b", label: "b", disabled: true }];
-  it("'tất cả' bỏ qua mục bị khoá", async () => {
+  it("'all' skips locked items", async () => {
     expect(new Set((await run([TAB, ENTER], locked)) as string[])).toEqual(new Set(["ALL", "a"]));
   });
 });

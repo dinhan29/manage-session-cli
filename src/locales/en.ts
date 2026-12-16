@@ -1,5 +1,5 @@
-// Bản gốc (tiếng Anh). `vi.ts` phải có đúng các key này (kiểm tra bằng typecheck).
-// Số nhiều: "một|nhiều", chọn theo tham số `n` (n === 1 thì lấy vế trái). Tham số: {tên}.
+// Source language (English). `vi.ts` must have exactly these keys (enforced by typecheck).
+// Plurals: "one|many", chosen by the `n` parameter (n === 1 takes the left side). Parameters: {name}.
 const en = {
   // commander
   "app.description": "View and delete sessions of AI coding agents (currently: Claude Code)",
@@ -47,7 +47,7 @@ const en = {
   "language.set": "Language set to {name}.",
   "language.invalid": 'Unsupported language "{x}". Supported: {list}.',
 
-  // chọn project / session
+  // pick project / session
   "pick.project": "Choose a project (Esc to exit):",
   "pick.sessionsOf": "Sessions of {path}",
   "pick.all": "All {n} session|All {n} sessions",
@@ -59,7 +59,7 @@ const en = {
   "pick.count": "Selected {n}/{total}",
   "pick.hint": "↑/↓ move • Tab/Space select • Enter choose action • Esc back",
 
-  // xoá
+  // delete
   "delete.total": "Total: {n} item, {size}|Total: {n} items, {size}",
   "delete.skipRunning": "Skipped: session seems to be running, not deleted.",
   "delete.dryRun": "--dry-run: nothing deleted.",
@@ -89,7 +89,7 @@ const en = {
   "backup.otherRoot": "Backup belongs to a different root directory ({root}), refusing.",
   "backup.exists": "Already exists, not overwriting: {path}",
 
-  // msc trash tương tác
+  // interactive msc trash
   "trash.unknownProject": "(unknown project)",
   "trash.pickProject": "Backup - choose a project (Esc to exit):",
   "trash.backupsOf": "Backups of {path}",
@@ -102,7 +102,7 @@ const en = {
   "trash.back": "Back",
   "trash.purged": "Permanently deleted {n} session.|Permanently deleted {n} sessions.",
 
-  // lỗi
+  // errors
   "fs.outside": "Path is outside the root directory, refusing: {path}",
   "agent.unsupported": 'Agent "{name}" is not supported. Supported: {list}',
   "agent.invalidId": "Invalid session id: {id}",

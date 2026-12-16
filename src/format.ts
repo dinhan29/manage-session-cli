@@ -12,7 +12,7 @@ export function ago(d: Date, now = Date.now()): string {
 }
 
 export function size(bytes: number): string {
-  // giống `claude --resume`: một chữ số thập phân, không có khoảng trắng (3.7KB, 1.3MB)
+  // like `claude --resume`: one decimal, no space (3.7KB, 1.3MB)
   if (bytes < 1024) return `${bytes}B`;
   if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)}KB`;
   return `${(bytes / 1024 ** 2).toFixed(1)}MB`;

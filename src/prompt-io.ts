@@ -1,28 +1,28 @@
 import { PassThrough, type Readable } from "node:stream";
 
-// Lỗi trên Windows (ConPTY, ví dụ terminal VS Code): sau mỗi prompt clack tắt raw mode và tạm dừng stdin,
-// prompt kế tiếp bật lại; trong khoảng đó phím bị nuốt nên vào lại danh sách thì không bấm được gì.
-// Cách chữa: bật raw mode MỘT lần, giữ stdin chạy liên tục, mọi prompt đọc từ một luồng dùng chung.
-// Mọi lời gọi clack phải truyền `...promptIo()`.
+// Bug on Windows (ConPTY, e.g. the VS Code terminal): after each prompt clack turns raw mode off and pauses stdin,
+// the next prompt turns it back on; keys are swallowed in between, so re-entering a list leaves nothing responding.
+// Fix: turn raw mode on ONCE, keep stdin flowing, and have every prompt read from one shared stream.
+// Every clack call must pass `...promptIo()`.
 
 let shared: PassThrough | undefined;
 
 const onData = (d: Buffer) => shared?.write(d);
 
 export function promptIo(): { input?: Readable } {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) return {}; // không có terminal: để clack tự xử lý
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return {}; // no terminal: let clack handle it
   if (!shared) {
     shared = new PassThrough();
-    Object.assign(shared, { isTTY: true, setRawMode: () => shared }); // clack gọi setRawMode: bỏ qua
+    Object.assign(shared, { isTTY: true, setRawMode: () => shared }); // clack calls setRawMode: ignore it
     process.stdin.setRawMode(true);
     process.stdin.on("data", onData);
     process.stdin.resume();
-    process.once("exit", releasePromptIo); // thoát bất thường vẫn trả terminal về chế độ thường
+    process.once("exit", releasePromptIo); // even on abnormal exit, put the terminal back to normal mode
   }
   return { input: shared };
 }
 
-// Gọi khi kết thúc chương trình: trả terminal về chế độ thường và cho tiến trình thoát.
+// Call when the program ends: restore the terminal to normal mode and let the process exit.
 export function releasePromptIo(): void {
   if (!shared) return;
   process.stdin.off("data", onData);

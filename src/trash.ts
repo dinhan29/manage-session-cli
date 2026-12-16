@@ -14,14 +14,14 @@ async function move(src: string, dest: string): Promise<void> {
     await rename(src, dest);
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "EXDEV") throw e;
-    // Khác ổ đĩa: sao chép rồi mới xoá bản gốc.
+    // Different disk: copy first, then delete the original.
     await cp(src, dest, { recursive: true });
     await rm(src, { recursive: true });
   }
 }
 
-// Chuyển các mục của session vào <trash>/<thời-điểm>_<id>/files/<đường-dẫn-tương-đối-so-với-root>.
-// manifest.json được ghi TRƯỚC khi di chuyển: nếu lỗi giữa chừng, phần đã chuyển vẫn khôi phục được.
+// Move the session's items into <trash>/<timestamp>_<id>/files/<path-relative-to-root>.
+// manifest.json is written BEFORE moving: if it fails midway, what was already moved is still restorable.
 export async function moveToTrash(plan: DeletePlan, agent: string, trash = trashRoot(), keepDays = KEEP_DAYS): Promise<string> {
   const now = new Date();
   const entry = join(trash, `${now.toISOString().replace(/[:.]/g, "-")}_${plan.session.id}`);
@@ -71,7 +71,7 @@ export interface TrashEntry {
   size: number;
 }
 
-// Thư mục không có manifest hợp lệ bị bỏ qua (không liệt kê, không xoá).
+// Folders without a valid manifest are skipped (not listed, not deleted).
 export async function listTrash(trash = trashRoot()): Promise<TrashEntry[]> {
   let names: string[];
   try {
@@ -107,7 +107,7 @@ export async function removeEntries(entries: TrashEntry[], trash = trashRoot()):
   }
 }
 
-// Đưa session về chỗ cũ. Kiểm tra hết trước, có file trùng thì từ chối và không di chuyển gì.
+// Put the session back where it was. Check everything first; on a file conflict, refuse and move nothing.
 export async function restoreEntry(e: TrashEntry, expectedRoot: string): Promise<void> {
   if (resolve(e.root) !== resolve(expectedRoot)) throw new Error(t("backup.otherRoot", { root: e.root }));
   const files = join(e.dir, "files");

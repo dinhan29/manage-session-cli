@@ -6,16 +6,16 @@ import { t } from "./i18n.js";
 export interface PickOption {
   value: string;
   label: string;
-  disabled?: boolean; // không cho chọn, hiển thị gạch ngang
+  disabled?: boolean; // cannot be selected, shown struck through
 }
 
-// Giống autocompleteMultiselect của clack, thêm một mục "chọn tất cả" (value = allValue) đồng bộ hai chiều:
-// - chọn mục "tất cả" -> tick hết; bỏ tick nó (khi đang tick đủ) -> bỏ hết;
-// - tick đủ từng mục -> mục "tất cả" tự tick; bỏ một mục -> mục "tất cả" tự bỏ tick.
-// Trả về mảng value đã chọn (có thể gồm allValue), hoặc Symbol huỷ (dùng isCancel).
+// Like clack's autocompleteMultiselect, plus an "all" row (value = allValue) synced both ways:
+// - tick the "all" row -> tick everything; untick it (while all are ticked) -> untick everything;
+// - tick every item -> the "all" row ticks itself; untick one item -> the "all" row unticks.
+// Returns the array of selected values (may include allValue), or the cancel Symbol (use isCancel).
 export function pickMany(opts: {
   message: string;
-  options: PickOption[]; // gồm cả mục allValue
+  options: PickOption[]; // includes the allValue row
   allValue: string;
   filter: (search: string, option: PickOption) => boolean;
   input?: NodeJS.ReadableStream;
@@ -28,7 +28,7 @@ export function pickMany(opts: {
     options: opts.options,
     multiple: true,
     filter: opts.filter,
-    // Enter khi chưa tick gì: chặn submit, giữ nguyên màn hình (render không hiện lỗi).
+    // Enter with nothing ticked: block submit, keep the screen as is (render shows no error).
     validate: () => (prompt.selectedValues.length === 0 ? " " : undefined),
     input: opts.input as never,
     render() {
@@ -61,9 +61,9 @@ export function pickMany(opts: {
     },
   });
 
-  // Ghi đè cách bật/tắt để đồng bộ mục "tất cả".
+  // Override toggling to keep the "all" row in sync.
   prompt.toggleSelected = (value: string) => {
-    if (value !== allValue && !itemValues.includes(value)) return; // mục bị khoá
+    if (value !== allValue && !itemValues.includes(value)) return; // locked item
     const cur = new Set(prompt.selectedValues as string[]);
     if (value === allValue) {
       const full = itemValues.every((v) => cur.has(v));

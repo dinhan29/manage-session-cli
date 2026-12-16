@@ -7,9 +7,9 @@ import type { AgentAdapter } from "./types.js";
 
 const DAY = 86400000;
 
-// Chạy đầu mỗi lệnh: có backup quá hạn thì hỏi [y/N]. Không làm lệnh chính thất bại.
+// Runs at the start of every command: if any backup is expired, ask [y/N]. Must not make the main command fail.
 export async function offerCleanExpired(): Promise<void> {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) return; // không có terminal thì không hỏi
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return; // no terminal: do not ask
   try {
     const expired = (await listTrash()).filter((e) => isExpired(e));
     if (expired.length === 0) return;
@@ -53,7 +53,7 @@ export async function runTrash(opts: { empty?: boolean; yes?: boolean }): Promis
 }
 
 export async function runRestore(agent: AgentAdapter, id: string): Promise<boolean> {
-  const entry = (await listTrash()).find((e) => e.id === id && e.agent === agent.name); // mới nhất trước
+  const entry = (await listTrash()).find((e) => e.id === id && e.agent === agent.name); // newest first
   if (!entry) {
     console.error(t("backup.notFound", { id }));
     return false;

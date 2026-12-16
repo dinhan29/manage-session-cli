@@ -16,14 +16,14 @@ function setup() {
   const line = (id: string) => JSON.stringify({ type: "user", cwd: "/tmp/demo", message: { content: "hi" }, sessionId: id }) + "\n";
   writeFileSync(join(dir, `${A}.jsonl`), line(A));
   writeFileSync(join(dir, A, "subagents", "x.jsonl"), "x");
-  writeFileSync(join(dir, `${B}.jsonl`), line(B)); // session khác: không được đụng tới
+  writeFileSync(join(dir, `${B}.jsonl`), line(B)); // another session: must not be touched
   mkdirSync(join(root, "session-env", A), { recursive: true });
-  // đẩy mtime về quá khứ để không bị coi là đang chạy
+  // push mtime into the past so it is not treated as running
   return { root, trash, dir, adapter: createClaudeAdapter(root) };
 }
 
-describe("backup / xoá vĩnh viễn", () => {
-  it("moveToTrash: di chuyển đúng, giữ đường dẫn tương đối, có manifest, không đụng session khác", async () => {
+describe("backup / permanent delete", () => {
+  it("moveToTrash: moves correctly, keeps relative paths, writes a manifest, leaves other sessions alone", async () => {
     const { root, trash, dir, adapter } = setup();
     const plan = await adapter.planDelete(A);
     const entry = await moveToTrash(plan, "claude", trash);
@@ -41,7 +41,7 @@ describe("backup / xoá vĩnh viễn", () => {
     expect(new Date(m.expiresAt).getTime() - new Date(m.deletedAt).getTime()).toBe(30 * 86400000);
   });
 
-  it("deletePermanently: xoá hẳn, session khác còn nguyên", async () => {
+  it("deletePermanently: deletes for good, other sessions stay intact", async () => {
     const { root, dir, adapter } = setup();
     await deletePermanently(await adapter.planDelete(A));
     expect(existsSync(join(dir, `${A}.jsonl`))).toBe(false);
@@ -49,7 +49,7 @@ describe("backup / xoá vĩnh viễn", () => {
     expect(existsSync(join(dir, `${B}.jsonl`))).toBe(true);
   });
 
-  it("từ chối item nằm ngoài root", async () => {
+  it("rejects an item outside root", async () => {
     const { root, trash, adapter } = setup();
     const plan = await adapter.planDelete(A);
     plan.items.push({ path: join(root, "..", "evil"), size: 0 });
@@ -62,7 +62,7 @@ import { isExpired, listTrash, removeEntries, restoreEntry } from "../src/trash.
 import { mkdirSync as mk, writeFileSync as wf } from "node:fs";
 
 describe("trash / restore", () => {
-  it("restore đưa về đúng chỗ cũ và dọn thư mục backup", async () => {
+  it("restore puts files back and cleans the backup folder", async () => {
     const { root, trash, dir, adapter } = setup();
     await moveToTrash(await adapter.planDelete(A), "claude", trash);
     const [e] = await listTrash(trash);
@@ -73,7 +73,7 @@ describe("trash / restore", () => {
     expect(existsSync(e.dir)).toBe(false);
   });
 
-  it("restore từ chối khi có file trùng, không di chuyển gì", async () => {
+  it("restore refuses on a file conflict and moves nothing", async () => {
     const { root, trash, dir, adapter } = setup();
     await moveToTrash(await adapter.planDelete(A), "claude", trash);
     wf(join(dir, `${A}.jsonl`), "mới");
@@ -83,14 +83,14 @@ describe("trash / restore", () => {
     expect(existsSync(e.dir)).toBe(true);
   });
 
-  it("restore từ chối backup của root khác", async () => {
+  it("restore refuses a backup from a different root", async () => {
     const { trash, adapter } = setup();
     await moveToTrash(await adapter.planDelete(A), "claude", trash);
     const [e] = await listTrash(trash);
     await expect(restoreEntry(e, "/somewhere/else")).rejects.toThrow(/different root/);
   });
 
-  it("hết hạn: chỉ mục quá 30 ngày; thư mục không có manifest bị bỏ qua", async () => {
+  it("expiry: only items older than 30 days; folders without a manifest are skipped", async () => {
     const { trash, adapter } = setup();
     await moveToTrash(await adapter.planDelete(A), "claude", trash);
     mk(join(trash, "thu-muc-la")); wf(join(trash, "thu-muc-la", "x"), "x");
@@ -100,7 +100,7 @@ describe("trash / restore", () => {
     expect(isExpired(entries[0], now)).toBe(false);
     expect(isExpired(entries[0], new Date(now.getTime() + 31 * 86400000))).toBe(true);
     await removeEntries(entries, trash);
-    expect(existsSync(join(trash, "thu-muc-la", "x"))).toBe(true); // không đụng
+    expect(existsSync(join(trash, "thu-muc-la", "x"))).toBe(true); // untouched
     expect(await listTrash(trash)).toHaveLength(0);
   });
 });

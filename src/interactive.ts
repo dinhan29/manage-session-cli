@@ -30,8 +30,8 @@ export async function pickProject(agent: AgentAdapter): Promise<Project | undefi
   return projects.find((p) => p.id === choice);
 }
 
-// Danh sách session có ô chọn + gõ chữ để lọc. Chọn xong thì sang bước xoá, rồi quay lại danh sách (đã làm mới).
-// Esc thoát vòng lặp (= lùi một bước ở luồng project -> session). Trả về false nếu có lỗi khi xoá.
+// Session list with checkboxes + type-to-filter. After selecting, go to the delete step, then return to the (refreshed) list.
+// Esc leaves the loop (= one step back in the project -> session flow). Returns false if deleting failed.
 export async function pickAndDelete(agent: AgentAdapter, project: Project): Promise<boolean> {
   let ok = true;
   for (;;) {
@@ -46,35 +46,35 @@ export async function pickAndDelete(agent: AgentAdapter, project: Project): Prom
       message: t("pick.sessionsOf", { path: project.path || project.id }),
       maxItems: 12,
       allValue: ALL,
-      // Giống `claude --resume`: tiêu đề một dòng, dòng dưới là "thời gian · branch · dung lượng".
+      // Like `claude --resume`: a one-line title, with "time · branch · size" on the line below.
       options: [
         { value: ALL, label: t("pick.all", { n: sessions.filter((s) => !s.running).length }) + "\n" },
         ...sessions.map((s) => ({
           value: s.id,
-          // Mục bị khoá (đang chạy) được gạch ngang cả label; "\x1b[29m" ngay sau tên tắt gạch, nên chỉ gạch tên.
+          // A locked (running) item is struck through across the whole label; "\x1b[29m" right after the name turns strikethrough off, so only the name is struck.
           label: `${s.title}\n  ${[ago(s.modified), s.gitBranch, size(s.size), s.running ? t("state.running") : ""].filter(Boolean).join(" · ")}\n`,
-          disabled: s.running, // không cho chọn session đang chạy
+          disabled: s.running, // running sessions cannot be selected
         })),
       ],
-      // Chỉ lọc theo tiêu đề và branch, không lọc theo dòng thông tin (gõ "m" không khớp mọi session vì "main"/"MB").
+      // Filter by title and branch only, not by the info line (typing "m" must not match every session because of "main"/"MB").
       filter: (search, option) => {
         if (option.value === ALL) return true;
         const s = byId.get(option.value);
         return !!s && `${s.title} ${s.gitBranch}`.toLowerCase().includes(search.toLowerCase());
       },
     });
-    if (typeof ids === "symbol") return ok; // Esc / Ctrl+C: clack không phân biệt hai phím này
+    if (typeof ids === "symbol") return ok; // Esc / Ctrl+C: clack cannot tell these two keys apart
     const picked = ids.filter((id) => id !== ALL);
-    if (picked.length === 0) continue; // chỉ còn mục "tất cả" mà không có session nào chọn được
+    if (picked.length === 0) continue; // only the "all" row was picked, no real session selected
     if (!(await runDelete(agent, picked, {}))) ok = false;
   }
 }
 
-// msc / msc projects: project -> session -> xoá. Esc ở danh sách session = về danh sách project; Esc ở danh sách project = thoát.
+// msc / msc projects: project -> session -> delete. Esc in the session list = back to the project list; Esc in the project list = exit.
 export async function runInteractive(agent: AgentAdapter): Promise<boolean> {
   let ok = true;
   for (;;) {
-    const project = await pickProject(agent); // danh sách được làm mới mỗi lần quay lại
+    const project = await pickProject(agent); // the list is refreshed every time we come back
     if (!project) return ok;
     if (!(await pickAndDelete(agent, project))) ok = false;
   }
