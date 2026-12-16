@@ -77,4 +77,15 @@ describe("planDelete", () => {
     await expect(a.planDelete("../../etc/passwd")).rejects.toThrow(/không hợp lệ/);
     await expect(a.planDelete("99999999-9999-9999-9999-999999999999")).rejects.toThrow(/Không tìm thấy/);
   });
+
+  it("running: theo registry sessions/<pid>.json + pid còn sống", async () => {
+    const root = fakeRoot();
+    mkdirSync(join(root, "sessions"));
+    writeFileSync(join(root, "sessions", `${process.pid}.json`), JSON.stringify({ pid: process.pid, sessionId: A }));
+    writeFileSync(join(root, "sessions", "2147483646.json"), JSON.stringify({ pid: 2147483646, sessionId: B })); // pid đã chết
+    const list = await createClaudeAdapter(root).listSessions("-tmp-demo");
+    const run = Object.fromEntries(list.map((s) => [s.id, s.running]));
+    expect(run[A]).toBe(true);
+    expect(run[B]).toBe(false);
+  });
 });

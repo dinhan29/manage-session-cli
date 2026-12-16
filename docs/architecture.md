@@ -79,7 +79,6 @@ Phần dùng chung, không cần sửa: UI, backup/restore, xoá, `trash`. Một
 
 | Việc | Ghi chú |
 |---|---|
-| Phát hiện session đang chạy chính xác hơn | Hiện đoán theo mtime 5 phút. Ưu tiên cao vì liên quan an toàn khi xoá |
 | Hiện session ẩn của `claude -p` / SDK | Chưa biết giá trị `entrypoint` của loại này |
 | `Ctrl+A` xem mọi project | Giống picker của Claude |
 | `--clean-history` | Lọc dòng trong `history.jsonl`, cần lưu vào backup để khôi phục |

@@ -32,7 +32,7 @@ Nguồn: docs Claude Code (trang `sessions` và `claude-directory`) và kiểm t
 
 Mỗi dòng là một JSON có trường `type`. `cwd`, `gitBranch`, `timestamp` nằm ở dòng `user`/`system`/`attachment`, **không** ở các dòng đầu. Tiêu đề AI nằm ở dòng `ai-title` (trường `aiTitle`). Dòng hỏng thì bỏ qua.
 
-Session đang chạy: dùng mtime của `.jsonl` (ghi trong vài phút gần đây = đang chạy). ❓ Có thể có cách chính xác hơn.
+Session đang chạy: Claude ghi registry `<root>/sessions/<pid>.json` cho mỗi tiến trình (`pid`, `sessionId`, `status` busy/waiting/idle, `kind`, `cwd`...). Session đang chạy = có file với `sessionId` đó và `pid` còn sống (`process.kill(pid, 0)`). Docs chính thức chỉ nói đọc trạng thái bằng `claude agents --json` (có `pid`, `status`, `sessionId`); file registry này **không có trong docs**, đọc từ máy thật (Claude 2.1.348) nên có thể đổi. Không có thư mục `sessions/` (bản cũ) thì dùng mtime < 5 phút. Chưa xử lý: session nền (`claude --bg`, trạng thái ở `jobs/<id>/state.json`); pid bị tái dùng sau khi crash chỉ gây khoá thừa.
 
 ## Đã kiểm tra khi code (bước 2)
 

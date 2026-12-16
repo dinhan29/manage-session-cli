@@ -6,7 +6,7 @@ import type { AgentAdapter, DeletePlan, PlanItem, Project, Session } from "../ty
 
 const UUID_JSONL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jsonl$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const RUNNING_MS = 5 * 60 * 1000; // shortcut: đoán theo mtime, nâng cấp khi biết cách chính xác hơn
+const RUNNING_MS = 5 * 60 * 1000; // chỉ dùng khi không có <root>/sessions (bản Claude cũ)
 
 export const claudeRoot = () => process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
 
@@ -97,6 +97,34 @@ async function readCwd(file: string): Promise<string> {
   return parseTranscript(await readFile(file, "utf8")).cwd; // hiếm: cwd nằm sau 256KB
 }
 
+// Session đang chạy theo registry của Claude: <root>/sessions/<pid>.json có sessionId + pid còn sống.
+// Trả null nếu không có thư mục sessions (bản cũ) -> dùng mtime.
+// shortcut: không so procStart nên pid bị tái dùng sau khi crash có thể báo nhầm "đang chạy" (an toàn, chỉ khoá thừa).
+async function liveSessionIds(root: string): Promise<Set<string> | null> {
+  let files: string[];
+  try {
+    files = await readdir(join(root, "sessions"));
+  } catch {
+    return null;
+  }
+  const live = new Set<string>();
+  for (const f of files.filter((f) => f.endsWith(".json"))) {
+    try {
+      const { pid, sessionId } = JSON.parse(await readFile(join(root, "sessions", f), "utf8"));
+      if (typeof sessionId !== "string" || !Number.isInteger(pid)) continue;
+      try {
+        process.kill(pid, 0); // tín hiệu 0 = chỉ kiểm tra tiến trình tồn tại
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "EPERM") continue; // ESRCH = đã chết
+      }
+      live.add(sessionId);
+    } catch {
+      /* file hỏng thì bỏ qua */
+    }
+  }
+  return live;
+}
+
 // Chạy song song tối đa `limit` tác vụ, giữ nguyên thứ tự kết quả.
 async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
@@ -127,7 +155,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
   // Cache theo (mtime, size): quay lại danh sách không phải parse lại file không đổi.
   const cache = new Map<string, { key: string; p: Parsed }>();
 
-  async function loadSession(projectId: string, f: string): Promise<{ session: Session; cwd: string; hidden: boolean } | null> {
+  async function loadSession(projectId: string, f: string, live: Set<string> | null): Promise<{ session: Session; cwd: string; hidden: boolean } | null> {
     const file = join(projectsDir, projectId, f);
     try {
       const st = await stat(file);
@@ -145,7 +173,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
         gitBranch: p.gitBranch,
         modified: st.mtime,
         size: st.size, // shortcut: chưa cộng thư mục phụ <id>/
-        running: Date.now() - st.mtimeMs < RUNNING_MS,
+        running: live ? live.has(f.slice(0, -".jsonl".length)) : Date.now() - st.mtimeMs < RUNNING_MS,
       };
       return { session, cwd: p.cwd, hidden: p.hidden };
     } catch {
@@ -154,7 +182,8 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
   }
 
   async function listSessions(projectId: string): Promise<Session[]> {
-    const loaded = await mapLimit(await sessionFiles(projectId), CONCURRENCY, (f) => loadSession(projectId, f));
+    const live = await liveSessionIds(root);
+    const loaded = await mapLimit(await sessionFiles(projectId), CONCURRENCY, (f) => loadSession(projectId, f, live));
     const out = loaded.flatMap((r) => (r && !r.hidden ? [r.session] : []));
     return out.sort((a, b) => b.modified.getTime() - a.modified.getTime());
   }
@@ -173,7 +202,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
       /* chưa có thư mục projects */
     }
     if (!projectId) throw new Error(`Không tìm thấy session: ${id}`);
-    const loaded = await loadSession(projectId, `${id}.jsonl`);
+    const loaded = await loadSession(projectId, `${id}.jsonl`, await liveSessionIds(root));
     if (!loaded) throw new Error(`Không đọc được session: ${id}`);
 
     // Theo docs/claude-storage.md. Mục nào không tồn tại thì bỏ qua.
