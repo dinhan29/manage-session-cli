@@ -4,6 +4,7 @@
 
 ```
 src/
+  bin.ts          # entry của lệnh msc: kiểm tra Node >= 22.12 rồi nạp index.js
   index.ts        # khai báo lệnh (commander)
   ui.ts           # chọn / xác nhận, dùng chung mọi agent
   types.ts        # Project, Session, AgentAdapter
@@ -70,7 +71,7 @@ Không dùng thư viện. Mọi chữ hiển thị đi qua `t("key", { tham số
 | Màn hình tương tác (`msc`) | Xong | Chọn nhiều bằng Tab, gõ để lọc, Esc để quay lại |
 | Ngôn ngữ EN/VN, `msc language` | Xong | Mặc định EN, hỏi ở lần chạy đầu có terminal |
 | Test tự động | Xong | Test trên thư mục giả |
-| Dùng thử trên terminal thật (`npm link`) | **Chưa** | Người dùng tự làm, xem README |
+| Phát hành npm | Sẵn sàng, chờ chủ dự án publish | Xem `publish.md` |
 
 ## Mở rộng
 
@@ -96,5 +97,3 @@ Phần dùng chung, không cần sửa: UI, backup/restore, xoá, `trash`. Một
 | Phân biệt Esc và Ctrl+C | Phụ thuộc thư viện prompt |
 | Cộng dung lượng thư mục phụ `<id>/` vào danh sách | Hiện chỉ tính file `.jsonl` |
 | Đọc file `.jsonl` theo dòng | Hiện đọc cả file, chậm với file rất lớn |
-| Đọc phiên bản từ `package.json` | Hiện ghi cứng `0.0.1` trong `src/index.ts` |
-| Publish lên npm | **Việc cuối cùng.** Xem `publish.md` |

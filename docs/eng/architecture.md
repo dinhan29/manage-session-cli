@@ -4,6 +4,7 @@
 
 ```
 src/
+  bin.ts          # msc entry point: checks Node >= 22.12, then loads index.js
   index.ts        # command definitions (commander)
   ui.ts           # select / confirm, shared by all agents
   types.ts        # Project, Session, AgentAdapter
@@ -70,7 +71,7 @@ No library. All displayed text goes through `t("key", { params })`; strings live
 | Interactive screens (`msc`) | Done | Tab multi-select, type to filter, Esc to go back |
 | EN/VI language, `msc language` | Done | Default EN, asked on first run with a terminal |
 | Automated tests | Done | Run on a fake folder |
-| Trial on a real terminal (`npm link`) | **Not yet** | Done by the user, see README |
+| npm release | Ready, waiting for the owner to publish | See `publish.md` |
 
 ## Extending
 
@@ -96,5 +97,3 @@ Shared parts that need no change: UI, backup/restore, delete, `trash`. One open 
 | Tell Esc from Ctrl+C | Depends on the prompt library |
 | Add the side folder `<id>/` size to the list | Currently only the `.jsonl` file is counted |
 | Read the `.jsonl` file line by line | Currently reads the whole file, slow for very large files |
-| Read the version from `package.json` | Currently hard-coded `0.0.1` in `src/index.ts` |
-| Publish to npm | **The last step.** See `publish.md` |

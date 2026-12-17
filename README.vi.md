@@ -4,7 +4,7 @@
 
 CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code**; thiết kế sẵn để thêm agent khác.
 
-> Trạng thái: **bản đầu, đang dùng thử.** Chưa publish lên npm.
+> Trạng thái: **v0.1.0**, bản công khai đầu tiên.
 
 ## Vì sao cần
 
@@ -14,7 +14,18 @@ CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code*
 
 Node.js **22.12 trở lên** (kiểm tra bằng `node -v`).
 
-## Cài đặt (sau khi clone)
+## Cài đặt
+
+```bash
+npm install -g manage-session-cli
+msc --help
+```
+
+Hoặc chạy một lần không cần cài: `npx manage-session-cli`.
+
+> **Cảnh báo:** `msc` xoá file trong `~/.claude/`. Mặc định nó chuyển vào backup có thể khôi phục (giữ 30 ngày) và luôn hỏi xác nhận. Dùng `--dry-run` để xem trước. Xoá vĩnh viễn (`--permanent`) không hoàn tác được.
+
+## Cài từ mã nguồn (để phát triển)
 
 ```bash
 git clone <url-repo> && cd manage-session-cli
@@ -61,4 +72,4 @@ Gõ `msc` không tham số = đi hết các bước trên bằng giao diện ch�
 | [docs/vn/delete-and-backup.md](docs/vn/delete-and-backup.md) | Hai cách xoá và cách backup hoạt động |
 | [docs/vn/claude-storage.md](docs/vn/claude-storage.md) | Claude lưu session ở đâu |
 | [docs/vn/architecture.md](docs/vn/architecture.md) | Cấu trúc code, an toàn, tình trạng, việc mở rộng |
-| [docs/vn/publish.md](docs/vn/publish.md) | Việc cần làm khi muốn publish lên npm (chưa làm) |
+| [docs/vn/publish.md](docs/vn/publish.md) | Cách phát hành bản mới |

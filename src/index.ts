@@ -10,6 +10,10 @@ import { runTrashInteractive } from "./trash-ui.js";
 import { releasePromptIo } from "./prompt-io.js";
 import { t, type Key } from "./i18n.js";
 import { initLang, runLanguage } from "./language.js";
+import { createRequire } from "node:module";
+
+// package.json sits one level above both src/ and dist/.
+const pkg = createRequire(import.meta.url)("../package.json") as { version: string };
 
 // The language must be chosen before building commands: descriptions are translated at declaration time.
 await initLang(process.argv.slice(2));
@@ -29,7 +33,7 @@ program
   .helpCommand("help [command]", t("help.command"))
   .name("msc")
   .description(t("app.description"))
-  .version("0.0.1", "-V, --version", t("version.option"))
+  .version(pkg.version, "-V, --version", t("version.option"))
   .option("--agent <name>", t("opt.agent"), "claude")
   .action(async () => {
     if (!isTTY()) return program.help(); // no terminal: just print help

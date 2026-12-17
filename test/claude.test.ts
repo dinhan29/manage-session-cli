@@ -57,7 +57,7 @@ describe("claude adapter", () => {
 describe("planDelete", () => {
   const root = fakeRoot();
   const a = createClaudeAdapter(root);
-  const rel = (plan: { root: string; items: { path: string }[] }) => plan.items.map((i) => i.path.slice(plan.root.length + 1)).sort();
+  const rel = (plan: { root: string; items: { path: string }[] }) => plan.items.map((i) => i.path.slice(plan.root.length + 1).replaceAll("\\", "/")).sort();
 
   it("lists only existing items, including side files with the same id", async () => {
     mkdirSync(join(root, "session-env", A), { recursive: true });

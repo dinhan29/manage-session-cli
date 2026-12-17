@@ -4,7 +4,7 @@
 
 A CLI to view and delete sessions of AI coding agents. Currently supports **Claude Code**; designed so other agents can be added.
 
-> Status: **early version, in trial use.** Not published to npm yet.
+> Status: **v0.1.0**, first public release.
 
 ## Why
 
@@ -14,7 +14,18 @@ A CLI to view and delete sessions of AI coding agents. Currently supports **Clau
 
 Node.js **22.12 or newer** (check with `node -v`).
 
-## Install (after cloning)
+## Install
+
+```bash
+npm install -g manage-session-cli
+msc --help
+```
+
+Or run it once without installing: `npx manage-session-cli`.
+
+> **Warning:** `msc` deletes files under `~/.claude/`. By default it moves them to a restorable backup (kept 30 days) and always asks for confirmation. Use `--dry-run` to preview. Permanent delete (`--permanent`) cannot be undone.
+
+## Install from source (for development)
 
 ```bash
 git clone <repo-url> && cd manage-session-cli
@@ -61,6 +72,6 @@ Running `msc` with no arguments walks through all the steps above with an intera
 | [docs/eng/delete-and-backup.md](docs/eng/delete-and-backup.md) | The two ways to delete and how backup works |
 | [docs/eng/claude-storage.md](docs/eng/claude-storage.md) | Where Claude stores sessions |
 | [docs/eng/architecture.md](docs/eng/architecture.md) | Code layout, safety, status, extending |
-| [docs/eng/publish.md](docs/eng/publish.md) | What to do before publishing to npm (not done yet) |
+| [docs/eng/publish.md](docs/eng/publish.md) | How to release a new version |
 
 Vietnamese originals: [docs/vn/](docs/vn/).

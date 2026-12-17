@@ -37,7 +37,7 @@ describe("backup / permanent delete", () => {
     expect(existsSync(join(entry, "files", "projects", "-tmp-demo", A, "subagents", "x.jsonl"))).toBe(true);
     const m = JSON.parse(readFileSync(join(entry, "manifest.json"), "utf8"));
     expect(m).toMatchObject({ agent: "claude", id: A, root });
-    expect(m.items).toContain(`projects/-tmp-demo/${A}.jsonl`);
+    expect(m.items.map((p: string) => p.replaceAll("\\", "/"))).toContain(`projects/-tmp-demo/${A}.jsonl`);
     expect(new Date(m.expiresAt).getTime() - new Date(m.deletedAt).getTime()).toBe(30 * 86400000);
   });
 
