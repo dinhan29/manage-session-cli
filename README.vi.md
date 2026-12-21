@@ -6,6 +6,12 @@ CLI xem và xoá session của AI coding agent. Hiện hỗ trợ **Claude Code*
 
 > Trạng thái: **v0.1.0**, bản công khai đầu tiên.
 
+![msc sessions: chọn session cần xoá](docs/images/sessions.svg)
+
+![msc: chọn cách xoá](docs/images/delete.svg)
+
+_Dữ liệu minh hoạ. Session đang chạy bị khoá, không chọn được._
+
 ## Vì sao cần
 
 `claude --resume` chỉ liệt kê session, không có phím xoá. Claude có `claude purge` nhưng nó xoá **cả project**, không xoá **từng session**.

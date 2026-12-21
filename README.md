@@ -6,6 +6,12 @@ A CLI to view and delete sessions of AI coding agents. Currently supports **Clau
 
 > Status: **v0.1.0**, first public release.
 
+![msc sessions: pick sessions to delete](docs/images/sessions.svg)
+
+![msc: choose how to delete](docs/images/delete.svg)
+
+_Example data. Sessions that are still running are locked and cannot be selected._
+
 ## Why
 
 `claude --resume` only lists sessions; it has no key to delete one. Claude has `claude purge`, but it deletes a **whole project**, not a **single session**.
