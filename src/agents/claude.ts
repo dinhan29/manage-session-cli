@@ -1,3 +1,5 @@
+import { createReadStream } from "node:fs";
+import { createInterface } from "node:readline";
 import { open, readdir, readFile, stat } from "node:fs/promises";
 import { assertInside, pathSize } from "../fsutil.js";
 import { homedir } from "node:os";
@@ -33,43 +35,61 @@ function commandOf(text: string): string {
   return /<command-name>\s*([^<]*?)\s*<\/command-name>/.exec(text)?.[1] ?? "";
 }
 
-// shortcut: reads the whole file into memory; switch to line-by-line reading if files reach hundreds of MB.
-export function parseTranscript(raw: string): Parsed {
+// Line-by-line accumulator: lets a file be parsed as a stream, so memory does not grow with file size.
+function createParser() {
   let cwd = "";
   let gitBranch = "";
   let aiTitle = "";
   let customTitle = "";
   let firstPrompt = "";
   let firstCommand = "";
-  for (const line of raw.split("\n")) {
-    if (!line) continue;
-    // cheap filter before JSON.parse
-    const isUser = line.includes('"type":"user"');
-    const isTitle = line.includes('-title"');
-    if (!isUser && !isTitle && cwd) continue;
-    let d: any;
-    try {
-      d = JSON.parse(line);
-    } catch {
-      continue; // skip corrupt lines
-    }
-    if (!cwd && typeof d.cwd === "string") cwd = d.cwd;
-    if (!gitBranch && typeof d.gitBranch === "string") gitBranch = d.gitBranch;
-    if (d.type === "custom-title" && typeof d.customTitle === "string") customTitle = d.customTitle; // /rename
-    if (d.type === "ai-title" && typeof d.aiTitle === "string") aiTitle = d.aiTitle;
-    if (d.type === "user" && !firstPrompt && !d.isMeta) {
-      const t = textOf(d.message?.content).trim();
-      if (t && !t.startsWith("<")) firstPrompt = t; // skip /clear, caveat... (they start with a tag)
-      else if (!firstCommand) firstCommand = commandOf(t);
-    }
-  }
-  const oneLine = (s: string) => s.replace(/\s+/g, " ").slice(0, 80);
   return {
-    cwd,
-    gitBranch,
-    title: customTitle || aiTitle || oneLine(firstPrompt) || oneLine(firstCommand) || t("session.noTitle"),
-    hidden: firstPrompt.startsWith("/loop"), // Claude does not show /loop sessions in its picker
+    push(line: string) {
+      if (!line) return;
+      // cheap filter before JSON.parse
+      const isUser = line.includes('"type":"user"');
+      const isTitle = line.includes('-title"');
+      if (!isUser && !isTitle && cwd) return;
+      let d: any;
+      try {
+        d = JSON.parse(line);
+      } catch {
+        return; // skip corrupt lines
+      }
+      if (!cwd && typeof d.cwd === "string") cwd = d.cwd;
+      if (!gitBranch && typeof d.gitBranch === "string") gitBranch = d.gitBranch;
+      if (d.type === "custom-title" && typeof d.customTitle === "string") customTitle = d.customTitle; // /rename
+      if (d.type === "ai-title" && typeof d.aiTitle === "string") aiTitle = d.aiTitle;
+      if (d.type === "user" && !firstPrompt && !d.isMeta) {
+        const t = textOf(d.message?.content).trim();
+        if (t && !t.startsWith("<")) firstPrompt = t; // skip /clear, caveat... (they start with a tag)
+        else if (!firstCommand) firstCommand = commandOf(t);
+      }
+    },
+    result(): Parsed {
+      const oneLine = (s: string) => s.replace(/\s+/g, " ").slice(0, 80);
+      return {
+        cwd,
+        gitBranch,
+        title: customTitle || aiTitle || oneLine(firstPrompt) || oneLine(firstCommand) || t("session.noTitle"),
+        hidden: firstPrompt.startsWith("/loop"), // Claude does not show /loop sessions in its picker
+      };
+    },
   };
+}
+
+export function parseTranscript(raw: string): Parsed {
+  const p = createParser();
+  for (const line of raw.split("\n")) p.push(line);
+  return p.result();
+}
+
+// Streams the file line by line (constant memory, even for files of hundreds of MB).
+async function parseFile(file: string): Promise<Parsed> {
+  const p = createParser();
+  const rl = createInterface({ input: createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
+  for await (const line of rl) p.push(line);
+  return p.result();
 }
 
 const HEAD_BYTES = 256 * 1024;
@@ -95,7 +115,7 @@ async function readCwd(file: string): Promise<string> {
   } finally {
     await fh.close();
   }
-  return parseTranscript(await readFile(file, "utf8")).cwd; // rare: cwd is after the first 256KB
+  return (await parseFile(file)).cwd; // rare: cwd is after the first 256KB
 }
 
 // Running sessions per Claude's registry: <root>/sessions/<pid>.json with a sessionId + a live pid.
@@ -163,7 +183,7 @@ export function createClaudeAdapter(root = claudeRoot()): AgentAdapter {
       const key = `${st.mtimeMs}:${st.size}`;
       let hit = cache.get(file);
       if (!hit || hit.key !== key) {
-        hit = { key, p: parseTranscript(await readFile(file, "utf8")) };
+        hit = { key, p: await parseFile(file) };
         cache.set(file, hit);
       }
       const p = hit.p;
