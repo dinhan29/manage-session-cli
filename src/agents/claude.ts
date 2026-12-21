@@ -84,8 +84,11 @@ export function parseTranscript(raw: string): Parsed {
   return p.result();
 }
 
-// Streams the file line by line (constant memory, even for files of hundreds of MB).
+const SMALL_FILE = 1024 * 1024;
+
+// Small files: one read (fastest). Large files: stream line by line (constant memory, even for hundreds of MB).
 async function parseFile(file: string): Promise<Parsed> {
+  if ((await stat(file)).size <= SMALL_FILE) return parseTranscript(await readFile(file, "utf8"));
   const p = createParser();
   const rl = createInterface({ input: createReadStream(file, { encoding: "utf8" }), crlfDelay: Infinity });
   for await (const line of rl) p.push(line);
